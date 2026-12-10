@@ -42,12 +42,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExpressYourMind — Calm Oral & Exam Confidence</title>
+  <script>
+    if (localStorage.getItem('eym_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -59,159 +65,238 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/languages.js" defer></script>
+  <script src="assets/js/theme.js" defer></script>
+  <script src="assets/js/languages.js?v=2" defer></script>
+  <style>
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar { animation: wavePulse 1.1s ease-in-out infinite; transform-origin: center; }
+    @keyframes breatheRing {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .breathe-active { animation: breatheRing 4s ease-in-out infinite; }
+  </style>
 </head>
-<body class="bg-[#F6F4EF] text-[#161816] font-sans min-h-screen flex flex-col antialiased">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
   <!-- Navbar -->
-  <header class="border-b border-[#E5E1D8] bg-[#F6F4EF]/90 backdrop-blur sticky top-0 z-20">
+  <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="index.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-[#161816]">
-        <span class="w-8 h-8 rounded-lg bg-[#161816] text-[#F6F4EF] flex items-center justify-center">
+      <a href="index.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
+        <span class="w-8 h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </span>
-        <span>ExpressYourMind<span class="text-[#15803D]">.</span></span>
+        <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
       </a>
 
-      <div class="flex items-center gap-1 bg-white border border-[#E5E1D8] rounded-lg p-1">
-        <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
-        <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
-        <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
-        <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
+                class="w-9 h-9 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+          <i id="iconMoon" data-lucide="moon" class="w-4 h-4"></i>
+          <i id="iconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+        </button>
+
+        <div class="flex items-center gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-1">
+          <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
+          <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
+          <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
+          <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Layout -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-12 items-center">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 lg:py-14 space-y-12">
 
-    <!-- Left Editorial Column -->
-    <section class="lg:col-span-7 space-y-7">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803D] text-xs font-semibold">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
-        <span data-languages="badge_wellbeing">Student Wellbeing & Oral Confidence</span>
-      </div>
+    <!-- Top Hero + Auth Split -->
+    <div class="grid lg:grid-cols-12 gap-10 items-center">
 
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#161816]">
-        <span data-languages="hero_title_1">Turn exam anxiety into</span><br />
-        <span class="text-[#15803D]" data-languages="hero_title_2">calm, spoken clarity.</span>
-      </h1>
+      <!-- Left: Strong Copy + Interactive Live Diagnosis Preview -->
+      <section class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#15803D] dark:text-emerald-400 text-xs font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400"></span>
+          <span data-languages="badge_wellbeing">Student Wellbeing & Oral Confidence</span>
+        </div>
 
-      <p class="text-[#4B4F4B] text-base sm:text-lg leading-relaxed max-w-xl" data-languages="hero_sub">
-        Explain any school topic out loud or in writing before your test. We track stress pauses in real time, guide a 15s breathing reset when you freeze, and save only what you missed.
-      </p>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+          <span data-languages="hero_title_1">Turn exam anxiety into</span><br />
+          <span class="text-[#15803D] dark:text-emerald-400" data-languages="hero_title_2">calm, spoken clarity.</span>
+        </h1>
 
-      <!-- Demo CTA -->
-      <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-4">
-        <form method="POST">
-          <input type="hidden" name="action" value="demo" />
-          <button type="submit"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] text-[#F6F4EF] font-semibold text-sm transition shadow-sm">
-            <i data-lucide="play" class="w-4 h-4 text-emerald-400"></i>
-            <span data-languages="demo_btn">Try Instant Demo</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
-        <p class="text-xs text-[#6B706B] max-w-xs" data-languages="demo_hint">
-          No sign-up needed. Opens a pre-filled student profile.
+        <p class="text-[#4B4F4B] dark:text-[#A3AAA4] text-base sm:text-lg leading-relaxed max-w-xl" data-languages="hero_sub">
+          Explain any school topic out loud or in writing before your test. We detect stress freezes in real time, guide a 15s breathing reset when you go blank, and save only what you missed.
         </p>
-      </div>
 
-      <!-- Clean Numbered Process Strip -->
-      <div class="pt-6 border-t border-[#E5E1D8] grid sm:grid-cols-3 gap-6">
-        <div class="space-y-1.5">
-          <div class="font-mono text-xs font-bold text-[#15803D]">01 / INPUT</div>
-          <h3 class="font-bold text-sm text-[#161816]" data-languages="step_1_title">Explain your way</h3>
-          <p class="text-xs text-[#5C605C] leading-relaxed" data-languages="step_1_desc">Speak into your mic or type under realistic exam pacing.</p>
-        </div>
-        <div class="space-y-1.5">
-          <div class="font-mono text-xs font-bold text-[#B45309]">02 / CALM</div>
-          <h3 class="font-bold text-sm text-[#161816]" data-languages="step_2_title">Break the freeze</h3>
-          <p class="text-xs text-[#5C605C] leading-relaxed" data-languages="step_2_desc">Long silence or nervous erasing triggers a 15s 4-4-4 breathing reset.</p>
-        </div>
-        <div class="space-y-1.5">
-          <div class="font-mono text-xs font-bold text-[#161816]">03 / RETAIN</div>
-          <h3 class="font-bold text-sm text-[#161816]" data-languages="step_3_title">Close the gaps</h3>
-          <p class="text-xs text-[#5C605C] leading-relaxed" data-languages="step_3_desc">Get an instant breakdown of nailed points vs. missing exam concepts.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right Auth Card -->
-    <section class="lg:col-span-5">
-      <div class="rounded-2xl bg-white border border-[#E5E1D8] p-7 shadow-sm">
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F4EF] border border-[#E5E1D8] mb-6">
-          <button type="button" onclick="switchAuthTab('login')" id="tabBtnLogin"
-                  class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'login' ? 'bg-white text-[#161816] shadow-sm' : 'text-[#5C605C]' ?>"
-                  data-languages="tab_login">Sign In</button>
-          <button type="button" onclick="switchAuthTab('register')" id="tabBtnRegister"
-                  class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'register' ? 'bg-white text-[#161816] shadow-sm' : 'text-[#5C605C]' ?>"
-                  data-languages="tab_register">Create Account</button>
+        <!-- Primary Demo CTA -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <form method="POST">
+            <input type="hidden" name="action" value="demo" />
+            <button type="submit"
+                    class="whitespace-nowrap inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
+              <i data-lucide="play" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+              <span data-languages="demo_btn">Try Instant Demo</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <span class="text-xs text-[#6B706B] dark:text-[#8E958F]" data-languages="demo_hint">
+            Opens a pre-filled student profile in 1 click.
+          </span>
         </div>
 
-        <?php if ($error): ?>
-          <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
-            <?= e($error) ?>
+        <!-- Interactive Live Product Showcase Card (Shows what the app actually does!) -->
+        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="font-mono text-[11px] font-bold tracking-wider text-[#5C605C] dark:text-[#9CA39D]" data-languages="preview_label">LIVE SESSION PREVIEW</span>
+            </div>
+            <span class="font-mono text-[11px] text-[#15803D] dark:text-emerald-400 font-semibold" data-languages="preview_topic">Topic: Cellular Respiration</span>
           </div>
-        <?php endif; ?>
 
-        <form method="POST" id="formLogin" class="space-y-4 <?= $activeTab === 'login' ? '' : 'hidden' ?>">
-          <input type="hidden" name="action" value="login" />
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] mb-1.5" data-languages="label_email">Email address</label>
-            <input type="email" name="email" required placeholder="student@school.edu"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#DCD7CD] text-sm text-[#161816] focus:border-[#161816] focus:bg-white outline-none transition" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] mb-1.5" data-languages="label_password">Password</label>
-            <input type="password" name="password" required placeholder="••••••••"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#DCD7CD] text-sm text-[#161816] focus:border-[#161816] focus:bg-white outline-none transition" />
-          </div>
-          <button type="submit" data-languages="btn_login"
-                  class="w-full py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm transition">
-            Sign In
-          </button>
-        </form>
+          <div class="grid sm:grid-cols-12 gap-4 items-center">
+            <!-- Mini Waveform + Freeze Trigger -->
+            <div class="sm:col-span-7 space-y-3">
+              <div class="flex items-center justify-between bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-xl px-3.5 py-2.5">
+                <div class="flex items-center gap-1 h-6">
+                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0s"></span>
+                  <span class="w-1 h-6 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+                  <span class="w-1 h-3 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+                  <span class="w-1 h-5 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.45s"></span>
+                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.2s"></span>
+                  <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic">"Glycolysis splits glucose..."</span>
+                </div>
+                <span class="font-mono text-[11px] font-bold text-[#161816] dark:text-white">00:42</span>
+              </div>
 
-        <form method="POST" id="formRegister" class="space-y-4 <?= $activeTab === 'register' ? '' : 'hidden' ?>">
-          <input type="hidden" name="action" value="register" />
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] mb-1.5" data-languages="label_name">First name</label>
-            <input type="text" name="name" required placeholder="Jakub"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#DCD7CD] text-sm text-[#161816] focus:border-[#161816] focus:bg-white outline-none transition" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] mb-1.5" data-languages="label_email">Email address</label>
-            <input type="email" name="email" required placeholder="student@school.edu"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#DCD7CD] text-sm text-[#161816] focus:border-[#161816] focus:bg-white outline-none transition" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] mb-1.5" data-languages="label_password">Password</label>
-            <input type="password" name="password" required minlength="6" placeholder="Min. 6 characters"
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#DCD7CD] text-sm text-[#161816] focus:border-[#161816] focus:bg-white outline-none transition" />
-          </div>
-          <button type="submit" data-languages="btn_register"
-                  class="w-full py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm transition">
-            Create Free Account
-          </button>
-        </form>
-      </div>
-    </section>
+              <!-- Live Diagnosis Pills -->
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
+                  <i data-lucide="check" class="w-3 h-3"></i> Mitochondria & Inputs
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">
+                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> Krebs Cycle unclear
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80">
+                  <i data-lucide="x" class="w-3 h-3"></i> ATP Yield saved to Vault
+                </span>
+              </div>
+            </div>
 
+            <!-- Interactive Mini Breathing Reset Widget -->
+            <div class="sm:col-span-5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-3.5 text-center space-y-2">
+              <div class="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400" data-languages="preview_status">Freeze detected (8s) -> Calm Reset</div>
+              <div id="previewBreathCircle" class="w-12 h-12 mx-auto rounded-full bg-emerald-500/15 border-2 border-[#15803D] dark:border-emerald-400 flex items-center justify-center font-mono text-[10px] font-bold text-[#15803D] dark:text-emerald-300 transition-all">
+                4-4-4
+              </div>
+              <button type="button" onclick="toggleHeroBreath()" id="previewBreathBtn" data-languages="preview_btn"
+                      class="w-full py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] text-[11px] font-bold hover:border-[#161816] dark:hover:border-white transition">
+                Preview 4-4-4 Breath
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Auth Card -->
+      <section class="lg:col-span-5">
+        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-7 shadow-sm">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] mb-6">
+            <button type="button" onclick="switchAuthTab('login')" id="tabBtnLogin"
+                    class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'login' ? 'bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm' : 'text-[#5C605C] dark:text-[#9CA39D]' ?>"
+                    data-languages="tab_login">Sign In</button>
+            <button type="button" onclick="switchAuthTab('register')" id="tabBtnRegister"
+                    class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'register' ? 'bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm' : 'text-[#5C605C] dark:text-[#9CA39D]' ?>"
+                    data-languages="tab_register">Create Account</button>
+          </div>
+
+          <?php if ($error): ?>
+            <div class="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-medium">
+              <?= e($error) ?>
+            </div>
+          <?php endif; ?>
+
+          <form method="POST" id="formLogin" class="space-y-4 <?= $activeTab === 'login' ? '' : 'hidden' ?>">
+            <input type="hidden" name="action" value="login" />
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_email">Email address</label>
+              <input type="email" name="email" required placeholder="student@school.edu"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#161816] dark:text-white focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_password">Password</label>
+              <input type="password" name="password" required placeholder="••••••••"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#161816] dark:text-white focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+            </div>
+            <button type="submit" data-languages="btn_login"
+                    class="w-full py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition">
+              Sign In
+            </button>
+          </form>
+
+          <form method="POST" id="formRegister" class="space-y-4 <?= $activeTab === 'register' ? '' : 'hidden' ?>">
+            <input type="hidden" name="action" value="register" />
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_name">First name</label>
+              <input type="text" name="name" required placeholder="Jakub"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#161816] dark:text-white focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_email">Email address</label>
+              <input type="email" name="email" required placeholder="student@school.edu"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#161816] dark:text-white focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_password">Password</label>
+              <input type="password" name="password" required minlength="6" placeholder="Min. 6 characters"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#161816] dark:text-white focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+            </div>
+            <button type="submit" data-languages="btn_register"
+                    class="w-full py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition">
+              Create Free Account
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <script>
     lucide.createIcons();
+
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
       document.getElementById('formRegister').classList.toggle('hidden', isLogin);
       document.getElementById('tabBtnLogin').className = isLogin
-        ? 'py-2 rounded-lg text-xs font-bold transition bg-white text-[#161816] shadow-sm'
-        : 'py-2 rounded-lg text-xs font-bold transition text-[#5C605C]';
+        ? 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm'
+        : 'py-2 rounded-lg text-xs font-bold transition text-[#5C605C] dark:text-[#9CA39D]';
       document.getElementById('tabBtnRegister').className = !isLogin
-        ? 'py-2 rounded-lg text-xs font-bold transition bg-white text-[#161816] shadow-sm'
-        : 'py-2 rounded-lg text-xs font-bold transition text-[#5C605C]';
+        ? 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm'
+        : 'py-2 rounded-lg text-xs font-bold transition text-[#5C605C] dark:text-[#9CA39D]';
+    }
+
+    let breathTimer = null;
+    function toggleHeroBreath() {
+      const circle = document.getElementById('previewBreathCircle');
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        circle.classList.remove('breathe-active');
+        circle.textContent = '4-4-4';
+        return;
+      }
+      circle.classList.add('breathe-active');
+      const phases = ['Inhale', 'Hold', 'Exhale'];
+      let i = 0;
+      circle.textContent = phases[0];
+      breathTimer = setInterval(() => {
+        i = (i + 1) % phases.length;
+        circle.textContent = phases[i];
+      }, 2000);
     }
   </script>
 </body>
