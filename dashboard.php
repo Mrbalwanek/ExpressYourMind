@@ -76,12 +76,11 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js" defer></script>
-  <script src="assets/js/languages.js?v=2" defer></script>
+  <script src="assets/js/theme.js?v=3" defer></script>
+  <script src="assets/js/languages.js?v=3" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
-  <!-- Navbar -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
       <a href="dashboard.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
@@ -125,7 +124,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
   <main class="max-w-6xl w-full mx-auto px-6 py-8 space-y-7">
 
-    <!-- Header + Primary Action -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -140,10 +138,8 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       </a>
     </div>
 
-    <!-- Rich Contextual Stats Row -->
     <div class="grid md:grid-cols-3 gap-4">
 
-      <!-- Card 1 -->
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_avg">Clarity Progression</span>
@@ -155,7 +151,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           <span class="font-mono text-3xl font-bold"><?= $latestScore ?>%</span>
           <?php if ($sessionCount > 1): ?>
             <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md <?= $scoreDelta >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/70 text-[#15803D] dark:text-emerald-400' : 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300' ?>">
-              <?= $scoreDelta >= 0 ? '+' . $scoreDelta : $scoreDelta ?>% vs 1st
+              <?= $scoreDelta >= 0 ? '+' . $scoreDelta : $scoreDelta ?>% <span data-languages="vs_first">vs 1st</span>
             </span>
           <?php endif; ?>
         </div>
@@ -164,12 +160,11 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <div class="h-full bg-[#15803D] dark:bg-emerald-400 rounded-full" style="width: <?= $latestScore ?>%"></div>
           </div>
           <div class="text-[11px] text-[#6B706B] dark:text-[#8E958F]">
-            Avg across <?= $sessionCount ?> session<?= $sessionCount === 1 ? '' : 's' ?>: <strong class="text-[#161816] dark:text-white"><?= $avgScore ?>%</strong>
+            <span data-languages="avg_across">Avg across</span> <?= $sessionCount ?> <span data-languages="sessions_word">sessions</span>: <strong class="text-[#161816] dark:text-white"><?= $avgScore ?>%</strong>
           </div>
         </div>
       </div>
 
-      <!-- Card 2 -->
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_stress">Stress & Freeze Control</span>
@@ -180,14 +175,14 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         <div class="flex items-baseline gap-2.5">
           <span class="font-mono text-3xl font-bold"><?= $latestFreezes ?></span>
           <span class="text-xs text-[#5C605C] dark:text-[#9CA39D]">
-            freezes on latest
+            <span data-languages="freezes_latest">freezes on latest</span>
             <?php if ($sessionCount > 1 && $firstFreezes > $latestFreezes): ?>
-              <span class="text-[#15803D] dark:text-emerald-400 font-semibold">(down from <?= $firstFreezes ?>)</span>
+              <span class="text-[#15803D] dark:text-emerald-400 font-semibold">(<span data-languages="down_from">down from</span> <?= $firstFreezes ?>)</span>
             <?php endif; ?>
           </span>
         </div>
         <div class="flex items-center justify-between pt-1 border-t border-[#F0EDE5] dark:border-[#232624]">
-          <span class="text-[11px] text-[#6B706B] dark:text-[#8E958F]">Last 7 days • <?= (int)$totalResets ?> resets</span>
+          <span class="text-[11px] text-[#6B706B] dark:text-[#8E958F]"><span data-languages="last_7">Last 7 days</span> • <?= (int)$totalResets ?> <span data-languages="resets_word">resets</span></span>
           <div class="flex items-center gap-1">
             <?php foreach ($weekDots as $dot): ?>
               <span title="<?= $dot['label'] ?>"
@@ -199,7 +194,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
       </div>
 
-      <!-- Card 3 -->
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_gaps">Gap Vault Mastery</span>
@@ -209,24 +203,24 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
         <div class="flex items-baseline gap-2.5">
           <span class="font-mono text-3xl font-bold"><?= count($openGaps) ?></span>
-          <span class="text-xs text-[#5C605C] dark:text-[#9CA39D]">open • <strong class="text-[#15803D] dark:text-emerald-400"><?= $masteredCount ?> mastered</strong></span>
+          <span class="text-xs text-[#5C605C] dark:text-[#9CA39D]">
+            <span data-languages="open_word">open</span> • <strong class="text-[#15803D] dark:text-emerald-400"><?= $masteredCount ?> <span data-languages="mastered_word">mastered</span></strong>
+          </span>
         </div>
         <div class="space-y-1.5">
           <div class="w-full h-1.5 bg-[#EFECE4] dark:bg-[#252926] rounded-full overflow-hidden">
             <div class="h-full bg-[#161816] dark:bg-[#F3F4F2] rounded-full" style="width: <?= $gapMasteryPct ?>%"></div>
           </div>
           <div class="text-[11px] text-[#6B706B] dark:text-[#8E958F]">
-            <?= $gapMasteryPct ?>% of detected blind spots resolved
+            <?= $gapMasteryPct ?>% <span data-languages="gaps_resolved">of detected blind spots resolved</span>
           </div>
         </div>
       </div>
 
     </div>
 
-    <!-- Combo Chart + Gap Vault -->
     <div class="grid lg:grid-cols-12 gap-6">
 
-      <!-- Upgraded Combo Chart (Area + Freeze Bars) -->
       <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -234,8 +228,8 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]" data-languages="chart_sub">Clarity score (%) vs. hesitation freezes across attempts</p>
           </div>
           <div class="flex items-center gap-3 text-[11px] font-medium text-[#5C605C] dark:text-[#9CA39D]">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#15803D] dark:bg-emerald-400"></span> Clarity %</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400/70"></span> Freezes</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#15803D] dark:bg-emerald-400"></span> <span data-languages="legend_clarity">Clarity %</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400/70"></span> <span data-languages="legend_freezes">Freezes</span></span>
           </div>
         </div>
         <div class="h-64">
@@ -243,7 +237,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
       </section>
 
-      <!-- Gap Vault -->
       <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 flex flex-col">
         <h2 class="text-base font-bold" data-languages="vault_title">The Gap Vault</h2>
         <p class="text-xs text-[#5C605C] dark:text-[#9CA39D] mb-4" data-languages="vault_sub">Missed concepts saved from past attempts — review only what matters</p>
@@ -276,7 +269,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
     </div>
 
-    <!-- Recent Sessions -->
     <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
       <h2 class="text-base font-bold mb-4" data-languages="recent_title">Recent Practice Sessions</h2>
       <?php if (empty($recentSessions)): ?>
@@ -295,7 +287,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
               </div>
               <div class="font-bold text-sm truncate"><?= e($s['topic']) ?></div>
               <div class="font-mono text-[11px] text-[#6B706B] dark:text-[#8E958F]">
-                <?= (int)$s['duration_sec'] ?>s • <?= (int)$s['hesitations_count'] ?> freezes • <?= (int)$s['panic_resets_used'] ?> resets
+                <?= (int)$s['duration_sec'] ?>s • <?= (int)$s['hesitations_count'] ?> <span data-languages="freezes_word">freezes</span> • <?= (int)$s['panic_resets_used'] ?> <span data-languages="resets_word">resets</span>
               </div>
             </div>
           <?php endforeach; ?>
@@ -315,6 +307,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       if (!canvas || sessions.length === 0) return;
 
       const isDark = document.documentElement.classList.contains('dark');
+      const dict = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[getCurrentLang()]) ? TRANSLATIONS[getCurrentLang()] : null;
       const lineCol = isDark ? '#34D399' : '#15803D';
       const gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
       const tickCol = isDark ? '#8E958F' : '#6B706B';
@@ -332,7 +325,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           datasets: [
             {
               type: 'line',
-              label: 'Clarity Score (%)',
+              label: dict ? dict.legend_clarity : 'Clarity %',
               data: sessions.map(s => Number(s.score)),
               borderColor: lineCol,
               backgroundColor: grad,
@@ -349,7 +342,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             },
             {
               type: 'bar',
-              label: 'Stress Freezes',
+              label: dict ? dict.legend_freezes : 'Freezes',
               data: sessions.map(s => Number(s.hesitations_count)),
               backgroundColor: isDark ? 'rgba(251, 113, 133, 0.35)' : 'rgba(225, 29, 72, 0.22)',
               borderColor: isDark ? '#FB7185' : '#E11D48',
@@ -368,7 +361,11 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: isDark ? '#1F2421' : '#161816',
+              backgroundColor: '#1C201E',
+              titleColor: '#F3F4F2',
+              bodyColor: '#D5DAD6',
+              borderColor: '#2F3531',
+              borderWidth: 1,
               titleFont: { family: 'Plus Jakarta Sans', size: 12 },
               bodyFont: { family: 'JetBrains Mono', size: 11 },
               padding: 10,

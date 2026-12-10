@@ -65,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js" defer></script>
-  <script src="assets/js/languages.js?v=2" defer></script>
+  <script src="assets/js/theme.js?v=3" defer></script>
+  <script src="assets/js/languages.js?v=3" defer></script>
   <style>
     @keyframes wavePulse {
       0%, 100% { transform: scaleY(0.35); }
@@ -82,7 +82,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
-  <!-- Navbar -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="index.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
@@ -110,11 +109,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 lg:py-14 space-y-12">
-
-    <!-- Top Hero + Auth Split -->
     <div class="grid lg:grid-cols-12 gap-10 items-center">
 
-      <!-- Left: Strong Copy + Interactive Live Diagnosis Preview -->
       <section class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#15803D] dark:text-emerald-400 text-xs font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400"></span>
@@ -130,7 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           Explain any school topic out loud or in writing before your test. We detect stress freezes in real time, guide a 15s breathing reset when you go blank, and save only what you missed.
         </p>
 
-        <!-- Primary Demo CTA -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
           <form method="POST">
             <input type="hidden" name="action" value="demo" />
@@ -146,7 +141,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </span>
         </div>
 
-        <!-- Interactive Live Product Showcase Card (Shows what the app actually does!) -->
         <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
             <div class="flex items-center gap-2">
@@ -157,7 +151,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
 
           <div class="grid sm:grid-cols-12 gap-4 items-center">
-            <!-- Mini Waveform + Freeze Trigger -->
             <div class="sm:col-span-7 space-y-3">
               <div class="flex items-center justify-between bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-xl px-3.5 py-2.5">
                 <div class="flex items-center gap-1 h-6">
@@ -166,26 +159,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <span class="w-1 h-3 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.3s"></span>
                   <span class="w-1 h-5 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.45s"></span>
                   <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.2s"></span>
-                  <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic">"Glycolysis splits glucose..."</span>
+                  <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic" data-languages="preview_quote">"Glycolysis splits glucose..."</span>
                 </div>
-                <span class="font-mono text-[11px] font-bold text-[#161816] dark:text-white">00:42</span>
+                <span class="font-mono text-[11px] font-bold">00:42</span>
               </div>
 
-              <!-- Live Diagnosis Pills -->
               <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
-                  <i data-lucide="check" class="w-3 h-3"></i> Mitochondria & Inputs
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                  <span data-languages="preview_ok">Mitochondria & Inputs</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">
-                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> Krebs Cycle unclear
+                  <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                  <span data-languages="preview_warn">Krebs Cycle unclear</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80">
-                  <i data-lucide="x" class="w-3 h-3"></i> ATP Yield saved to Vault
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                  <span data-languages="preview_miss">ATP Yield saved to Vault</span>
                 </span>
               </div>
             </div>
 
-            <!-- Interactive Mini Breathing Reset Widget -->
             <div class="sm:col-span-5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-3.5 text-center space-y-2">
               <div class="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400" data-languages="preview_status">Freeze detected (8s) -> Calm Reset</div>
               <div id="previewBreathCircle" class="w-12 h-12 mx-auto rounded-full bg-emerald-500/15 border-2 border-[#15803D] dark:border-emerald-400 flex items-center justify-center font-mono text-[10px] font-bold text-[#15803D] dark:text-emerald-300 transition-all">
@@ -200,7 +194,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
       </section>
 
-      <!-- Right: Auth Card -->
       <section class="lg:col-span-5">
         <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-7 shadow-sm">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] mb-6">
@@ -290,7 +283,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         return;
       }
       circle.classList.add('breathe-active');
-      const phases = ['Inhale', 'Hold', 'Exhale'];
+      const phases = (TRANSLATIONS[getCurrentLang()] && TRANSLATIONS[getCurrentLang()].breath_phases) || ['Inhale', 'Hold', 'Exhale'];
       let i = 0;
       circle.textContent = phases[0];
       breathTimer = setInterval(() => {
