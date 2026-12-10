@@ -173,8 +173,8 @@ function applyTranslations() {
   const dict = TRANSLATIONS[lang];
   document.documentElement.lang = lang;
 
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
+  document.querySelectorAll('[data-languages]').forEach(el => {
+    const key = el.getAttribute('data-languages');
     if (dict[key]) el.textContent = dict[key];
   });
 
