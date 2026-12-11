@@ -69,7 +69,48 @@ if ($action === 'stress_after') {
     exit;
 }
 
-// ACTION 2: Round 2 — Live Defense
+// ACTION 2: Plain-English Jargon Check evaluation
+if ($action === 'jargon') {
+    $topic = trim((string)($input['topic'] ?? ''));
+    $jargonPrompt = trim((string)($input['jargon_prompt'] ?? ''));
+    $jargonAnswer = trim((string)($input['jargon_answer'] ?? ''));
+
+    if (mb_strlen($jargonAnswer) < 4) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Please enter a short explanation.']);
+        exit;
+    }
+
+    $prompt = "Topic: {$topic}\nPrompt asked to student: {$jargonPrompt}\nStudent's plain-language explanation: \"{$jargonAnswer}\"\n"
+        . "Respond STRICTLY in {$targetLang}. Output ONLY raw JSON:\n"
+        . '{"clear": boolean, "feedback": "1-2 short encouraging sentences"}';
+
+    $res = callAdaptionWithRetry(ADAPTION_API_URL, [
+        'model' => 'gemma-4-26b-a4b-it',
+        'temperature' => 0.3,
+        'max_tokens' => 1200,
+        'messages' => [
+            ['role' => 'system', 'content' => 'Return strictly raw JSON only.'],
+            ['role' => 'user', 'content' => $prompt]
+        ]
+    ]);
+    $apiData = json_decode((string)($res['body'] ?? ''), true);
+    $txt = trim((string)($apiData['choices'][0]['message']['content'] ?? ''));
+    $txt = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt);
+    $j = json_decode($txt, true);
+
+    if (!is_array($j) || !isset($j['feedback'])) {
+        echo json_encode(['ok' => false, 'error' => 'Could not evaluate explanation.']);
+        exit;
+    }
+    $xpBonus = !empty($j['clear']) ? 10 : 5;
+    $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpBonus, $user['id']]);
+
+    echo json_encode(['ok' => true, 'clear' => !empty($j['clear']), 'xp_bonus' => $xpBonus, 'feedback' => (string)$j['feedback']]);
+    exit;
+}
+
+// ACTION 3: Round 2 — 45s Live Defense
 if ($action === 'defense') {
     $sessionId = (int)($input['session_id'] ?? 0);
     $topic = trim((string)($input['topic'] ?? ''));
@@ -82,7 +123,7 @@ if ($action === 'defense') {
         exit;
     }
 
-    $prompt = "Topic: {$topic}\nFollow-up question: {$question}\nStudent's defense: \"{$answer}\"\n"
+    $prompt = "Topic: {$topic}\nFollow-up question: {$question}\nStudent's 45-second defense: \"{$answer}\"\n"
         . "Respond STRICTLY in {$targetLang}. Output ONLY raw JSON:\n"
         . '{"bonus_points": integer 0-20, "feedback": "1-2 encouraging sentences", "resolved": boolean}';
 
@@ -134,7 +175,7 @@ if ($action === 'defense') {
     exit;
 }
 
-// ACTION 3: Full Main Diagnosis
+// ACTION 4: Full Main Diagnosis
 $topic = trim((string)($input['topic'] ?? ''));
 $notes = trim((string)($input['notes'] ?? ''));
 $imageBase64 = trim((string)($input['image_base64'] ?? ''));
@@ -173,7 +214,7 @@ $systemPrompt = "You are a supportive oral-exam & study coach for students. "
     . "\"unclear\": array of 1-3 concise strings,"
     . "\"missing\": array of 1-4 concise strings of important exam concepts omitted,"
     . "\"followup_question\": string (1 sharp oral-exam follow-up question targeting the biggest gap),"
-    . "\"model_answer\": string (a concise, natural 3-4 sentence spoken example answer),"
+    . "\"model_answer\": string (a rich, natural spoken-style 6-8 sentence model answer taking ~60 seconds to read aloud; it MUST explicitly include and explain EVERY item you listed in 'missing' and 'unclear' so the student sees a complete 100% example),"
     . "\"jargon_check\": string (if they used a complex term or sounded memorized, ask them to explain one term simply; otherwise \"\")"
     . "}";
 
@@ -201,7 +242,7 @@ if ($hasImage) {
     $res = callAdaptionWithRetry(ADAPTION_API_URL, [
         'model' => 'gemma-4-26b-a4b-it',
         'temperature' => 0.3,
-        'max_tokens' => 2400,
+        'max_tokens' => 2800,
         'messages' => [
             ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => $userText]

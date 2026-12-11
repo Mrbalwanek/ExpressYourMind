@@ -12,24 +12,29 @@ $input = json_decode(file_get_contents('php://input'), true);
 $topic = trim((string)($input['topic'] ?? ''));
 $transcript = trim((string)($input['transcript'] ?? ''));
 $lockedLabels = $input['locked_labels'] ?? [];
+$askedQuestions = $input['asked_questions'] ?? [];
 $langCode = $input['language'] ?? 'en';
 $depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
 $targetLang = $langNames[$langCode] ?? 'English';
-$lockedStr = !empty($lockedLabels) ? implode(', ', array_map('strval', $lockedLabels)) : 'none';
+$lockedStr = !empty($lockedLabels) ? implode(', ', array_map('strval', $lockedLabels)) : 'any deeper aspect';
+$askedStr = !empty($askedQuestions) ? implode(' | ', array_map('strval', $askedQuestions)) : 'none yet';
+
 $depthRule = $depth === 'detailed'
     ? 'Ask sharp, specific exam questions about concrete terms, mechanisms, or chronology.'
     : 'Ask clear big-picture questions about the main ideas and why they matter.';
 
 $sys = "You are a supportive oral-exam partner helping a student practice '{$topic}'. {$depthRule} "
-    . "Respond strictly in {$targetLang} with 1 COMPLETE, clear, direct question ending with a question mark '?'. "
-    . "NEVER leave a sentence unfinished or trailing off! Do not start a sentence for them to complete. "
-    . "Focus on one uncovered area ({$lockedStr}) without giving away the answer.";
+    . "Respond strictly in {$targetLang} with 1 COMPLETE, clear, direct question ending with '?'. "
+    . "CRITICAL RULES:\n"
+    . "1. Read what the student ALREADY explained below and DO NOT ask about things they already covered!\n"
+    . "2. NEVER repeat or rephrase any of these already-asked questions: [{$askedStr}].\n"
+    . "3. Steer gently toward a DIFFERENT uncovered concept from: [{$lockedStr}] without giving away the answer.";
 
 $usr = $transcript !== ''
-    ? "Student has explained so far:\n\"{$transcript}\"\n\nAsk 1 complete next question ending with '?':"
-    : "The student is just starting '{$topic}'. Ask 1 clear, welcoming opening exam question ending with '?':";
+    ? "Student has ALREADY explained:\n\"{$transcript}\"\n\nAsk 1 brand-new complete question about something NOT yet explained:"
+    : "The student is just starting '{$topic}'. Ask 1 clear opening exam question ending with '?':";
 
 $ch = curl_init(ADAPTION_API_URL);
 curl_setopt_array($ch, [
@@ -39,7 +44,7 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
     CURLOPT_POSTFIELDS => json_encode([
         'model' => 'gemma-4-26b-a4b-it',
-        'temperature' => 0.45,
+        'temperature' => 0.5,
         'max_tokens' => 1800,
         'messages' => [
             ['role' => 'system', 'content' => $sys],
