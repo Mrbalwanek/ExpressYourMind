@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 header('Content-Type: application/json; charset=utf-8');
+@set_time_limit(75);
 
 $user = currentUser();
 if (!$user) {
@@ -16,13 +17,39 @@ if (!is_array($input)) {
     exit;
 }
 
+function callAdaptionWithRetry(string $url, array $payload): array {
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 48,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . ADAPTION_API_KEY
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload)
+        ]);
+        $body = curl_exec($ch);
+        $err = curl_error($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if (!$err && $code > 0 && $code < 500 && $body) {
+            return ['ok' => true, 'code' => $code, 'body' => $body];
+        }
+    }
+    return ['ok' => false, 'code' => $code ?? 0, 'err' => $err ?? 'Timeout', 'body' => $body ?? ''];
+}
+
 $pdo = getDB();
 $action = $input['action'] ?? 'diagnose';
 $langCode = $input['language'] ?? 'en';
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
 $targetLang = $langNames[$langCode] ?? 'English';
 
-// ACTION 1: Save post-session stress level (Before vs After Wellbeing tracker)
+// ACTION 1: Save post-session stress level
 if ($action === 'stress_after') {
     $sessionId = (int)($input['session_id'] ?? 0);
     $stressBefore = max(1, min(5, (int)($input['stress_before'] ?? 3)));
@@ -35,14 +62,14 @@ if ($action === 'stress_after') {
         $json = json_decode($row['ai_feedback_json'], true) ?: [];
         $json['stress_before'] = $stressBefore;
         $json['stress_after'] = $stressAfter;
-        $upd = $pdo->prepare('UPDATE sessions SET ai_feedback_json = ? WHERE id = ? AND user_id = ?');
-        $upd->execute([json_encode($json, JSON_UNESCAPED_UNICODE), $sessionId, $user['id']]);
+        $pdo->prepare('UPDATE sessions SET ai_feedback_json = ? WHERE id = ? AND user_id = ?')
+            ->execute([json_encode($json, JSON_UNESCAPED_UNICODE), $sessionId, $user['id']]);
     }
     echo json_encode(['ok' => true]);
     exit;
 }
 
-// ACTION 2: Round 2 — 20s Live Voice Defense of the follow-up question
+// ACTION 2: Round 2 — Live Defense
 if ($action === 'defense') {
     $sessionId = (int)($input['session_id'] ?? 0);
     $topic = trim((string)($input['topic'] ?? ''));
@@ -55,29 +82,21 @@ if ($action === 'defense') {
         exit;
     }
 
-    $prompt = "Topic: {$topic}\nFollow-up question: {$question}\nStudent's 20-second defense: \"{$answer}\"\n"
+    $prompt = "Topic: {$topic}\nFollow-up question: {$question}\nStudent's defense: \"{$answer}\"\n"
         . "Respond STRICTLY in {$targetLang}. Output ONLY raw JSON:\n"
-        . '{"bonus_points": integer 0-20, "feedback": "1-2 encouraging sentences", "resolved": boolean (true if they answered reasonably well)}';
+        . '{"bonus_points": integer 0-20, "feedback": "1-2 encouraging sentences", "resolved": boolean}';
 
-    $ch = curl_init(ADAPTION_API_URL);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
-        CURLOPT_POSTFIELDS => json_encode([
-            'model' => ADAPTION_MODEL,
-            'temperature' => 0.3,
-            'messages' => [
-                ['role' => 'system', 'content' => 'Return strictly raw JSON only.'],
-                ['role' => 'user', 'content' => $prompt]
-            ]
-        ])
+    $res = callAdaptionWithRetry(ADAPTION_API_URL, [
+        'model' => 'gemma-4-26b-a4b-it',
+        'temperature' => 0.3,
+        'max_tokens' => 1500,
+        'messages' => [
+            ['role' => 'system', 'content' => 'Return strictly raw JSON only.'],
+            ['role' => 'user', 'content' => $prompt]
+        ]
     ]);
-    $res = curl_exec($ch);
-    curl_close($ch);
 
-    $apiData = json_decode((string)$res, true);
+    $apiData = json_decode((string)($res['body'] ?? ''), true);
     $txt = trim((string)($apiData['choices'][0]['message']['content'] ?? ''));
     $txt = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt);
     $def = json_decode($txt, true);
@@ -90,8 +109,8 @@ if ($action === 'defense') {
     $bonus = max(0, min(20, (int)$def['bonus_points']));
     $resolved = !empty($def['resolved']);
 
-    $upd = $pdo->prepare('UPDATE sessions SET score = LEAST(100, score + ?) WHERE id = ? AND user_id = ?');
-    $upd->execute([$bonus, $sessionId, $user['id']]);
+    $pdo->prepare('UPDATE sessions SET score = LEAST(100, score + ?) WHERE id = ? AND user_id = ?')
+        ->execute([$bonus, $sessionId, $user['id']]);
 
     $newScoreStmt = $pdo->prepare('SELECT score FROM sessions WHERE id = ? AND user_id = ?');
     $newScoreStmt->execute([$sessionId, $user['id']]);
@@ -135,7 +154,6 @@ if ($topic === '' || mb_strlen($transcript) < 10) {
     exit;
 }
 
-// Fetch previous attempt on this same topic for Attempt #1 vs #2 comparison!
 $prevStmt = $pdo->prepare('SELECT score, hesitations_count, created_at FROM sessions WHERE user_id = ? AND LOWER(topic) = LOWER(?) ORDER BY created_at DESC LIMIT 1');
 $prevStmt->execute([$user['id'], $topic]);
 $prevAttempt = $prevStmt->fetch() ?: null;
@@ -155,20 +173,19 @@ $systemPrompt = "You are a supportive oral-exam & study coach for students. "
     . "\"unclear\": array of 1-3 concise strings,"
     . "\"missing\": array of 1-4 concise strings of important exam concepts omitted,"
     . "\"followup_question\": string (1 sharp oral-exam follow-up question targeting the biggest gap),"
-    . "\"model_answer\": string (a natural, spoken-style 4-5 sentence 100% example answer the student can read aloud to learn the ideal flow),"
-    . "\"jargon_check\": string (if they used a complex textbook term or sounded memorized, ask them to explain one term in simple everyday words; otherwise empty string \"\")"
+    . "\"model_answer\": string (a concise, natural 3-4 sentence spoken example answer),"
+    . "\"jargon_check\": string (if they used a complex term or sounded memorized, ask them to explain one term simply; otherwise \"\")"
     . "}";
 
 $userText = "Topic: {$topic}\n"
-    . "Mode: {$mode} ({$pressureMode} mode, {$depth} depth, {$durationSec}s, {$hesitations} stress freezes, {$resets} breathing resets)\n"
-    . ($notes !== '' ? "Student Reference Notes:\n{$notes}\n\n" : '')
-    . "Student's Spoken/Typed Explanation:\n\"{$transcript}\"";
+    . "Mode: {$mode} ({$pressureMode} mode, {$depth} depth, {$durationSec}s, {$hesitations} freezes, {$resets} resets)\n"
+    . ($notes !== '' ? "Reference Notes:\n{$notes}\n\n" : '')
+    . "Student's Explanation:\n\"{$transcript}\"";
 
 $hasImage = str_starts_with($imageBase64, 'data:image/');
 
 if ($hasImage) {
-    $url = 'https://api.prod.adaptionlabs.ai/api/v1/responses';
-    $payload = [
+    $res = callAdaptionWithRetry('https://api.prod.adaptionlabs.ai/api/v1/responses', [
         'model' => 'qwen3.5-397b',
         'instructions' => $systemPrompt,
         'input' => [[
@@ -179,43 +196,26 @@ if ($hasImage) {
                 ['type' => 'input_image', 'image_url' => $imageBase64]
             ]
         ]]
-    ];
+    ]);
 } else {
-    $url = ADAPTION_API_URL;
-    $payload = [
-        'model' => ADAPTION_MODEL,
+    $res = callAdaptionWithRetry(ADAPTION_API_URL, [
+        'model' => 'gemma-4-26b-a4b-it',
         'temperature' => 0.3,
+        'max_tokens' => 2400,
         'messages' => [
             ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => $userText]
         ]
-    ];
+    ]);
 }
 
-$ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTPHEADER => [
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . ADAPTION_API_KEY
-    ],
-    CURLOPT_POSTFIELDS => json_encode($payload)
-]);
-
-$responseBody = curl_exec($ch);
-$curlErr = curl_error($ch);
-$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-
-if ($curlErr || $httpCode >= 400 || !$responseBody) {
+if (!$res['ok']) {
     http_response_code(502);
-    echo json_encode(['ok' => false, 'error' => "AI API error (HTTP {$httpCode}): " . ($curlErr ?: substr((string)$responseBody, 0, 180))]);
+    echo json_encode(['ok' => false, 'error' => "AI API error (HTTP {$res['code']}): " . ($res['err'] ?: substr((string)$res['body'], 0, 150))]);
     exit;
 }
 
-$apiJson = json_decode($responseBody, true);
+$apiJson = json_decode($res['body'], true);
 $aiText = '';
 if (isset($apiJson['choices'][0]['message']['content'])) {
     $aiText = $apiJson['choices'][0]['message']['content'];

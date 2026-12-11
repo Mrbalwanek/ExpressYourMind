@@ -19,27 +19,28 @@ $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'G
 $targetLang = $langNames[$langCode] ?? 'English';
 $lockedStr = !empty($lockedLabels) ? implode(', ', array_map('strval', $lockedLabels)) : 'none';
 $depthRule = $depth === 'detailed'
-    ? 'Ask sharp, specific questions testing exact mechanisms, terms, or chronology.'
-    : 'Ask friendly big-picture questions about the main ideas and why they matter.';
+    ? 'Ask sharp, specific exam questions about concrete terms, mechanisms, or chronology.'
+    : 'Ask clear big-picture questions about the main ideas and why they matter.';
 
-$sys = "You are a warm study partner listening to a student explain '{$topic}'. {$depthRule} "
-    . "Respond strictly in {$targetLang} in 1-2 short natural sentences (max 28 words). "
-    . "Nudge gently toward one uncovered area ({$lockedStr}) without giving away the answer.";
+$sys = "You are a supportive oral-exam partner helping a student practice '{$topic}'. {$depthRule} "
+    . "Respond strictly in {$targetLang} with 1 COMPLETE, clear, direct question ending with a question mark '?'. "
+    . "NEVER leave a sentence unfinished or trailing off! Do not start a sentence for them to complete. "
+    . "Focus on one uncovered area ({$lockedStr}) without giving away the answer.";
 
 $usr = $transcript !== ''
-    ? "Student said so far:\n\"{$transcript}\"\nNext brief question:"
-    : "Student is starting '{$topic}'. Give a warm 1-sentence opening question:";
+    ? "Student has explained so far:\n\"{$transcript}\"\n\nAsk 1 complete next question ending with '?':"
+    : "The student is just starting '{$topic}'. Ask 1 clear, welcoming opening exam question ending with '?':";
 
 $ch = curl_init(ADAPTION_API_URL);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 15,
+    CURLOPT_TIMEOUT => 20,
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
     CURLOPT_POSTFIELDS => json_encode([
-        'model' => ADAPTION_MODEL,
+        'model' => 'gemma-4-26b-a4b-it',
         'temperature' => 0.45,
-        'max_tokens' => 120,
+        'max_tokens' => 1800,
         'messages' => [
             ['role' => 'system', 'content' => $sys],
             ['role' => 'user', 'content' => $usr]
