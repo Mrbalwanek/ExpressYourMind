@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/auth.php';
 $user = requireLogin();
 $pdo = getDB();
 
-$stmt = $pdo->prepare('SELECT id, topic, mode, pressure_mode, score, hesitations_count, panic_resets_used, duration_sec, created_at FROM sessions WHERE user_id = ? ORDER BY created_at ASC LIMIT 12');
+$stmt = $pdo->prepare('SELECT id, topic, mode, pressure_mode, score, hesitations_count, panic_resets_used, duration_sec, transcript, ai_feedback_json, created_at FROM sessions WHERE user_id = ? ORDER BY created_at ASC LIMIT 12');
 $stmt->execute([$user['id']]);
 $sessions = $stmt->fetchAll();
 
@@ -24,6 +24,18 @@ $scoreDelta = $sessionCount > 1 ? ($latestScore - $firstScore) : 0;
 $firstFreezes = $sessionCount > 0 ? (int)$sessions[0]['hesitations_count'] : 0;
 $latestFreezes = $sessionCount > 0 ? (int)$sessions[$sessionCount - 1]['hesitations_count'] : 0;
 $totalResets = $sessionCount > 0 ? array_sum(array_column($sessions, 'panic_resets_used')) : 0;
+
+$stressBeforeSum = 0; $stressAfterSum = 0; $stressCount = 0;
+foreach ($sessions as $s) {
+    $fb = json_decode((string)$s['ai_feedback_json'], true);
+    if (is_array($fb) && isset($fb['stress_before'], $fb['stress_after'])) {
+        $stressBeforeSum += (int)$fb['stress_before'];
+        $stressAfterSum += (int)$fb['stress_after'];
+        $stressCount++;
+    }
+}
+$avgStressBefore = $stressCount > 0 ? round($stressBeforeSum / $stressCount, 1) : null;
+$avgStressAfter = $stressCount > 0 ? round($stressAfterSum / $stressCount, 1) : null;
 
 $totalGaps = count($openGaps) + $masteredCount;
 $gapMasteryPct = $totalGaps > 0 ? (int)round(($masteredCount / $totalGaps) * 100) : 100;
@@ -52,6 +64,9 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — ExpressYourMind</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
       document.documentElement.classList.add('dark');
@@ -76,8 +91,8 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=3" defer></script>
-  <script src="assets/js/languages.js?v=3" defer></script>
+  <script src="assets/js/theme.js?v=9" defer></script>
+  <script src="assets/js/languages.js?v=9" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
@@ -90,15 +105,21 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
       </a>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <?php if ($user['is_demo']): ?>
           <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
             Demo Profile
           </span>
         <?php endif; ?>
 
+        <button type="button" id="btnInstallPwa" onclick="installPwa()"
+                class="hidden items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span data-languages="btn_install">Install App</span>
+        </button>
+
         <div class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] font-semibold">
-          Lv.<?= $level ?> • <span class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
+          Lv.<?= $level ?> • <span id="userXpEl" class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
         </div>
 
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
@@ -138,6 +159,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       </a>
     </div>
 
+    <!-- Stats Row -->
     <div class="grid md:grid-cols-3 gap-4">
 
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
@@ -172,11 +194,13 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <i data-lucide="wind" class="w-4 h-4"></i>
           </span>
         </div>
-        <div class="flex items-baseline gap-2.5">
+        <div class="flex items-baseline gap-2.5 flex-wrap">
           <span class="font-mono text-3xl font-bold"><?= $latestFreezes ?></span>
           <span class="text-xs text-[#5C605C] dark:text-[#9CA39D]">
             <span data-languages="freezes_latest">freezes on latest</span>
-            <?php if ($sessionCount > 1 && $firstFreezes > $latestFreezes): ?>
+            <?php if ($avgStressBefore !== null): ?>
+              • <strong class="text-[#15803D] dark:text-emerald-400">Stress <?= $avgStressBefore ?>→<?= $avgStressAfter ?></strong>
+            <?php elseif ($sessionCount > 1 && $firstFreezes > $latestFreezes): ?>
               <span class="text-[#15803D] dark:text-emerald-400 font-semibold">(<span data-languages="down_from">down from</span> <?= $firstFreezes ?>)</span>
             <?php endif; ?>
           </span>
@@ -202,9 +226,9 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           </span>
         </div>
         <div class="flex items-baseline gap-2.5">
-          <span class="font-mono text-3xl font-bold"><?= count($openGaps) ?></span>
+          <span id="openGapsCountEl" class="font-mono text-3xl font-bold"><?= count($openGaps) ?></span>
           <span class="text-xs text-[#5C605C] dark:text-[#9CA39D]">
-            <span data-languages="open_word">open</span> • <strong class="text-[#15803D] dark:text-emerald-400"><?= $masteredCount ?> <span data-languages="mastered_word">mastered</span></strong>
+            <span data-languages="open_word">open</span> • <strong class="text-[#15803D] dark:text-emerald-400"><span id="masteredCountEl"><?= $masteredCount ?></span> <span data-languages="mastered_word">mastered</span></strong>
           </span>
         </div>
         <div class="space-y-1.5">
@@ -237,9 +261,21 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
       </section>
 
+      <!-- Gap Vault with Check-Off + Export All -->
       <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 flex flex-col">
-        <h2 class="text-base font-bold" data-languages="vault_title">The Gap Vault</h2>
-        <p class="text-xs text-[#5C605C] dark:text-[#9CA39D] mb-4" data-languages="vault_sub">Missed concepts saved from past attempts — review only what matters</p>
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold" data-languages="vault_title">The Gap Vault</h2>
+            <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]" data-languages="vault_sub">Missed concepts saved from past attempts — review only what matters</p>
+          </div>
+          <?php if (!empty($openGaps)): ?>
+            <button type="button" onclick="exportAllGaps()"
+                    class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] hover:border-[#161816] transition">
+              <i data-lucide="download" class="w-3 h-3 text-[#15803D] dark:text-emerald-400"></i>
+              <span data-languages="export_vault">Export (.html)</span>
+            </button>
+          <?php endif; ?>
+        </div>
 
         <?php if (empty($openGaps)): ?>
           <div class="flex-1 flex flex-col items-center justify-center gap-2 text-sm text-[#15803D] dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-6 text-center font-medium">
@@ -247,20 +283,26 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <span data-languages="vault_empty">All caught up. Zero open gaps left!</span>
           </div>
         <?php else: ?>
-          <div class="divide-y divide-[#EFECE4] dark:divide-[#232624] overflow-y-auto max-h-64 pr-1">
+          <div class="divide-y divide-[#EFECE4] dark:divide-[#232624] overflow-y-auto max-h-64 pr-1" id="gapVaultList">
             <?php foreach ($openGaps as $gap): ?>
-              <div class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+              <div id="gapRow-<?= (int)$gap['id'] ?>" class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-2.5">
                 <div>
                   <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
                     <?= e($gap['topic']) ?>
                   </span>
                   <p class="text-xs text-[#2E312E] dark:text-[#D5DAD6] mt-1.5 leading-relaxed"><?= e($gap['concept_text']) ?></p>
                 </div>
-                <a href="studio.php?topic=<?= urlencode($gap['topic']) ?>&gap_id=<?= (int)$gap['id'] ?>"
-                   class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] hover:bg-[#161816] dark:hover:bg-white text-[#161816] dark:text-[#F3F4F2] hover:text-white dark:hover:text-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2F3531] transition">
-                  <span data-languages="btn_retest">Practice</span>
-                  <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-                </a>
+                <div class="shrink-0 flex items-center gap-1.5">
+                  <button type="button" onclick="markGapDone(<?= (int)$gap['id'] ?>)" title="Mark mastered (+15 XP)"
+                          class="w-7 h-7 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] hover:bg-[#15803D] hover:text-white dark:hover:bg-emerald-500 dark:hover:text-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2F3531] flex items-center justify-center transition">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <a href="studio.php?topic=<?= urlencode($gap['topic']) ?>&gap_id=<?= (int)$gap['id'] ?>"
+                     class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] hover:bg-[#161816] dark:hover:bg-white text-[#161816] dark:text-[#F3F4F2] hover:text-white dark:hover:text-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2F3531] transition">
+                    <span data-languages="btn_retest">Practice</span>
+                    <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                  </a>
+                </div>
               </div>
             <?php endforeach; ?>
           </div>
@@ -269,14 +311,19 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
     </div>
 
+    <!-- Clickable Recent Practice Sessions -->
     <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
-      <h2 class="text-base font-bold mb-4" data-languages="recent_title">Recent Practice Sessions</h2>
+      <div class="mb-4">
+        <h2 class="text-base font-bold" data-languages="recent_title">Recent Practice Sessions</h2>
+        <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]" data-languages="recent_sub">Click any session to inspect transcript & feedback</p>
+      </div>
       <?php if (empty($recentSessions)): ?>
         <p class="text-sm text-[#5C605C] dark:text-[#9CA39D]" data-languages="recent_empty">No sessions yet. Start your first 60-second explanation!</p>
       <?php else: ?>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <?php foreach (array_slice($recentSessions, 0, 4) as $s): ?>
-            <div class="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] space-y-2.5">
+          <?php foreach (array_slice($recentSessions, 0, 8) as $s): ?>
+            <button type="button" onclick="openSessionModal(<?= (int)$s['id'] ?>)"
+                    class="text-left p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#15803D] dark:hover:border-emerald-400 space-y-2.5 transition">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="px-2 py-0.5 rounded bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] text-[#4B4F4B] dark:text-[#A3AAA4] uppercase font-semibold">
                   <?= e($s['mode']) ?> • <?= e($s['pressure_mode']) ?>
@@ -289,7 +336,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
               <div class="font-mono text-[11px] text-[#6B706B] dark:text-[#8E958F]">
                 <?= (int)$s['duration_sec'] ?>s • <?= (int)$s['hesitations_count'] ?> <span data-languages="freezes_word">freezes</span> • <?= (int)$s['panic_resets_used'] ?> <span data-languages="resets_word">resets</span>
               </div>
-            </div>
+            </button>
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
@@ -297,10 +344,113 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
   </main>
 
+  <!-- Session Inspector Modal -->
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/80 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
+        <div>
+          <span id="modalMeta" class="text-[11px] font-mono uppercase text-[#15803D] dark:text-emerald-400 font-bold"></span>
+          <h3 id="modalTitle" class="text-xl font-extrabold mt-0.5"></h3>
+        </div>
+        <button type="button" onclick="closeSessionModal()" class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="modalSummary" class="text-xs text-[#5C605C] dark:text-[#A3AAA4] leading-relaxed"></p>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold uppercase text-[#5C605C] dark:text-[#9CA39D]" data-languages="modal_transcript">Your Explanation</div>
+        <div id="modalTranscript" class="p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#252926] text-xs leading-relaxed"></div>
+      </div>
+      <div id="modalModelWrap" class="hidden space-y-1.5">
+        <div class="text-[11px] font-bold uppercase text-[#15803D] dark:text-emerald-400" data-languages="modal_model">Ideal Model Answer</div>
+        <div id="modalModel" class="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs leading-relaxed"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     lucide.createIcons();
-    const sessions = <?= json_encode($sessions, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    const sessions = <?= json_encode($sessions, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?> || [];
+    const openGapsData = <?= json_encode($openGaps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?> || [];
     let chartInstance = null;
+
+    // PWA registration & install prompt
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+    });
+    async function installPwa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPwa').classList.add('hidden');
+    }
+
+    function openSessionModal(id) {
+      const s = sessions.find(x => Number(x.id) === Number(id));
+      if (!s) return;
+      let fb = {};
+      try { fb = JSON.parse(s.ai_feedback_json || '{}'); } catch (e) {}
+
+      document.getElementById('modalTitle').textContent = s.topic;
+      document.getElementById('modalMeta').textContent = `${s.score}% • ${s.mode.toUpperCase()} • ${s.hesitations_count} freezes`;
+      document.getElementById('modalSummary').textContent = fb.summary || '';
+      document.getElementById('modalTranscript').textContent = s.transcript || '—';
+
+      const wrap = document.getElementById('modalModelWrap');
+      if (fb.model_answer) {
+        document.getElementById('modalModel').textContent = fb.model_answer;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      document.getElementById('sessionModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSessionModal() {
+      document.getElementById('sessionModal').classList.add('hidden');
+    }
+
+    async function markGapDone(gapId) {
+      const row = document.getElementById('gapRow-' + gapId);
+      if (row) row.style.opacity = '0.4';
+      try {
+        const res = await fetch('api/gap_action.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gap_id: gapId })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (row) row.remove();
+          const openEl = document.getElementById('openGapsCountEl');
+          const mastEl = document.getElementById('masteredCountEl');
+          if (openEl) openEl.textContent = Math.max(0, Number(openEl.textContent) - 1);
+          if (mastEl) mastEl.textContent = Number(mastEl.textContent) + 1;
+        }
+      } catch (e) {}
+    }
+
+    function exportAllGaps() {
+      const rows = openGapsData.map(g => `<div class="card"><span>${g.topic}</span><p>${g.concept_text}</p></div>`).join('');
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ExpressYourMind — Gap Vault</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:16px;background:#f6f4ef;color:#161816}.card{background:#fff;border:1px solid #e5e1d8;border-radius:12px;padding:14px;margin-top:10px}span{font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase}</style></head><body><h1>Gap Vault — Quick Review</h1>${rows}</body></html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'expressyourmind-gap-vault.html';
+      a.click();
+    }
 
     function renderConfidenceChart() {
       const canvas = document.getElementById('confidenceChart');
