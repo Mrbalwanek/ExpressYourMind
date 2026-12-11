@@ -1,0 +1,16 @@
+{
+  "name": "ExpressYourMind — Exam Confidence Coach",
+  "short_name": "ExpressYourMind",
+  "start_url": "/index.php",
+  "display": "standalone",
+  "background_color": "#0D0F0E",
+  "theme_color": "#15803D",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
