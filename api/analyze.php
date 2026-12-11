@@ -126,6 +126,7 @@ $durationSec = max(1, (int)($input['duration_sec'] ?? 30));
 $hesitations = max(0, (int)($input['hesitations_count'] ?? 0));
 $resets = max(0, (int)($input['panic_resets_used'] ?? 0));
 $stressBefore = max(1, min(5, (int)($input['stress_before'] ?? 3)));
+$depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 $gapId = max(0, (int)($input['gap_id'] ?? 0));
 
 if ($topic === '' || mb_strlen($transcript) < 10) {
@@ -139,8 +140,12 @@ $prevStmt = $pdo->prepare('SELECT score, hesitations_count, created_at FROM sess
 $prevStmt->execute([$user['id'], $topic]);
 $prevAttempt = $prevStmt->fetch() ?: null;
 
+$depthInstruction = $depth === 'detailed'
+    ? 'Evaluation depth: DETAILED EXAM. Expect specific terms, dates, steps, and precise mechanisms.'
+    : 'Evaluation depth: OVERVIEW. Focus fairly on core big-picture understanding rather than tiny nitpicks.';
+
 $systemPrompt = "You are a supportive oral-exam & study coach for students. "
-    . "Evaluate the student's explanation fairly and warmly. "
+    . "Evaluate the student's explanation fairly and warmly. {$depthInstruction} "
     . "Respond STRICTLY in {$targetLang}. "
     . "Output ONLY raw valid JSON (no markdown fences) with exact keys:\n"
     . "{"
@@ -155,7 +160,7 @@ $systemPrompt = "You are a supportive oral-exam & study coach for students. "
     . "}";
 
 $userText = "Topic: {$topic}\n"
-    . "Mode: {$mode} ({$pressureMode} mode, {$durationSec}s, {$hesitations} stress freezes, {$resets} breathing resets)\n"
+    . "Mode: {$mode} ({$pressureMode} mode, {$depth} depth, {$durationSec}s, {$hesitations} stress freezes, {$resets} breathing resets)\n"
     . ($notes !== '' ? "Student Reference Notes:\n{$notes}\n\n" : '')
     . "Student's Spoken/Typed Explanation:\n\"{$transcript}\"";
 

@@ -13,6 +13,7 @@ $input = json_decode(file_get_contents('php://input'), true);
 $topic = trim((string)($input['topic'] ?? ''));
 $notes = trim((string)($input['notes'] ?? ''));
 $langCode = $input['language'] ?? 'en';
+$depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 
 if ($topic === '') {
     http_response_code(400);
@@ -52,34 +53,35 @@ $presets = [
 ];
 
 $key = strtolower($topic);
-if ($notes === '' && $langCode === 'en' && isset($presets[$key])) {
+if ($notes === '' && $langCode === 'en' && $depth === 'overview' && isset($presets[$key])) {
     echo json_encode(['ok' => true, 'concepts' => $presets[$key]]);
     exit;
 }
 
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
 $targetLang = $langNames[$langCode] ?? 'English';
+$depthDesc = $depth === 'detailed'
+    ? 'Focus on specific technical terms, mechanisms, dates, or deep exam details.'
+    : 'Focus on the 5 broad, big-picture core pillars of the topic.';
 
-$prompt = "Generate exactly 5 core concepts a student should mention when explaining the topic: \"{$topic}\"."
-    . ($notes !== '' ? "\nReference notes:\n{$notes}" : '')
-    . "\nRespond STRICTLY in {$targetLang}. Output ONLY valid raw JSON (no markdown fences) in this exact format:\n"
-    . '{"concepts":[{"id":1,"label":"2-4 word concept","keywords":["root1","root2","synonym"],"nudge":"Short 1-sentence guiding question"}]}'
-    . "\nIMPORTANT: In 'keywords', put 3-5 lowercase word roots/stems (without inflection endings, e.g. in Polish use 'wokulsk', 'teatr', 'chloroplast') so live speech recognition matches different word forms!";
+$prompt = "Generate 5 concepts for: \"{$topic}\". {$depthDesc}"
+    . ($notes !== '' ? "\nNotes:\n{$notes}" : '')
+    . "\nRespond STRICTLY in {$targetLang} as raw JSON only (no markdown): "
+    . '{"concepts":[{"id":1,"label":"2-3 words","keywords":["stem1","stem2","stem3"]}]}'
+    . "\nPut 3-4 lowercase word stems (no inflection endings) in keywords for speech matching.";
 
 $ch = curl_init(ADAPTION_API_URL);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 20,
-    CURLOPT_HTTPHEADER => [
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . ADAPTION_API_KEY
-    ],
+    CURLOPT_TIMEOUT => 18,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
     CURLOPT_POSTFIELDS => json_encode([
         'model' => ADAPTION_MODEL,
-        'temperature' => 0.3,
+        'temperature' => 0.2,
+        'max_tokens' => 450,
         'messages' => [
-            ['role' => 'system', 'content' => 'You return strictly raw JSON only.'],
+            ['role' => 'system', 'content' => 'Return strictly compact raw JSON only.'],
             ['role' => 'user', 'content' => $prompt]
         ]
     ])
@@ -96,11 +98,11 @@ $parsed = json_decode($txt, true);
 
 if ($httpCode >= 400 || !is_array($parsed) || empty($parsed['concepts'])) {
     $fallback = [
-        ['id' => 1, 'label' => 'Core Definition', 'keywords' => ['define', 'means', 'is a', 'polega', 'oznacza', 'jest'], 'nudge' => 'Start with the simplest definition in one sentence.'],
-        ['id' => 2, 'label' => 'Main Cause / Origin', 'keywords' => ['cause', 'origin', 'start', 'begin', 'przyczyn', 'począt', 'źródł'], 'nudge' => 'What causes or starts this?'],
-        ['id' => 3, 'label' => 'Key Mechanism', 'keywords' => ['process', 'step', 'work', 'how', 'proces', 'działa', 'etap'], 'nudge' => 'How does it actually work step by step?'],
-        ['id' => 4, 'label' => 'Real Example', 'keywords' => ['example', 'instance', 'like', 'przykład', 'np'], 'nudge' => 'Can you give one concrete example?'],
-        ['id' => 5, 'label' => 'Impact / Result', 'keywords' => ['result', 'effect', 'impact', 'skutek', 'efekt', 'znaczen'], 'nudge' => 'Why does this matter or what is the result?']
+        ['id' => 1, 'label' => 'Core Idea', 'keywords' => ['define', 'means', 'polega', 'oznacza', 'jest']],
+        ['id' => 2, 'label' => 'Origins / Causes', 'keywords' => ['cause', 'origin', 'przyczyn', 'począt', 'źródł']],
+        ['id' => 3, 'label' => 'Key Process', 'keywords' => ['process', 'step', 'proces', 'działa', 'etap']],
+        ['id' => 4, 'label' => 'Key Example', 'keywords' => ['example', 'like', 'przykład', 'np']],
+        ['id' => 5, 'label' => 'Result / Impact', 'keywords' => ['result', 'effect', 'skutek', 'efekt', 'znaczen']]
     ];
     echo json_encode(['ok' => true, 'concepts' => $fallback]);
     exit;

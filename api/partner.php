@@ -13,32 +13,33 @@ $topic = trim((string)($input['topic'] ?? ''));
 $transcript = trim((string)($input['transcript'] ?? ''));
 $lockedLabels = $input['locked_labels'] ?? [];
 $langCode = $input['language'] ?? 'en';
+$depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
 $targetLang = $langNames[$langCode] ?? 'English';
-
 $lockedStr = !empty($lockedLabels) ? implode(', ', array_map('strval', $lockedLabels)) : 'none';
+$depthRule = $depth === 'detailed'
+    ? 'Ask sharp, specific questions testing exact mechanisms, terms, or chronology.'
+    : 'Ask friendly big-picture questions about the main ideas and why they matter.';
 
-$sys = "You are a warm, smart study partner listening to a student explain '{$topic}' out loud. "
-    . "Respond strictly in {$targetLang} in 1-2 short, natural spoken sentences (max 30 words). "
-    . "Acknowledge briefly what they just said, and gently ask ONE guiding question that nudges them toward one of the uncovered areas ({$lockedStr}) WITHOUT giving away the exact answer word!";
+$sys = "You are a warm study partner listening to a student explain '{$topic}'. {$depthRule} "
+    . "Respond strictly in {$targetLang} in 1-2 short natural sentences (max 28 words). "
+    . "Nudge gently toward one uncovered area ({$lockedStr}) without giving away the answer.";
 
 $usr = $transcript !== ''
-    ? "What the student has said so far:\n\"{$transcript}\"\n\nGive your next brief encouraging follow-up question:"
-    : "The student is just starting to explain '{$topic}'. Give a warm 1-sentence opening prompt to help them begin!";
+    ? "Student said so far:\n\"{$transcript}\"\nNext brief question:"
+    : "Student is starting '{$topic}'. Give a warm 1-sentence opening question:";
 
 $ch = curl_init(ADAPTION_API_URL);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 18,
-    CURLOPT_HTTPHEADER => [
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . ADAPTION_API_KEY
-    ],
+    CURLOPT_TIMEOUT => 15,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
     CURLOPT_POSTFIELDS => json_encode([
         'model' => ADAPTION_MODEL,
-        'temperature' => 0.5,
+        'temperature' => 0.45,
+        'max_tokens' => 120,
         'messages' => [
             ['role' => 'system', 'content' => $sys],
             ['role' => 'user', 'content' => $usr]
@@ -54,7 +55,7 @@ $data = json_decode((string)$res, true);
 $reply = trim((string)($data['choices'][0]['message']['content'] ?? ''));
 
 if ($httpCode >= 400 || $reply === '') {
-    echo json_encode(['ok' => false, 'error' => 'Partner temporarily unavailable']);
+    echo json_encode(['ok' => false, 'error' => 'Partner unavailable']);
     exit;
 }
 
