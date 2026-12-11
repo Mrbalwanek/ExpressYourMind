@@ -34,21 +34,30 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=4" defer></script>
-  <script src="assets/js/languages.js?v=4" defer></script>
+  <script src="assets/js/theme.js?v=6" defer></script>
+  <script src="assets/js/languages.js?v=6" defer></script>
   <style>
     @keyframes calmPulse {
-      0%, 100% { transform: scale(0.88); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
-      50% { transform: scale(1.16); box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); }
+      0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { transform: scale(1.14); box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); }
     }
     .calm-circle { animation: calmPulse 6s ease-in-out infinite; }
+    @keyframes popUnlock {
+      0% { transform: translate(-50%, -50%) scale(0.85); }
+      55% { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    .node-unlocked { animation: popUnlock 0.45s ease-out forwards; }
+    @keyframes lineFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .svg-flow { stroke-dasharray: 6 6; animation: lineFlow 1.2s linear infinite; }
   </style>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
-  <!-- Navbar -->
-  <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
+  <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
       <a href="dashboard.php" class="inline-flex items-center gap-2 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
         <span data-languages="st_back">Back to Dashboard</span>
@@ -71,22 +80,21 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-8 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-7 space-y-6">
 
-    <!-- Header -->
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-languages="st_title">Practice Studio</h1>
-      <p class="text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="st_sub">
-        Explain the topic in your own words. We monitor pace & pauses, then diagnose blind spots.
-      </p>
-    </div>
-
-    <section id="studioWorkspace" class="space-y-5">
+    <!-- Step 1: Clean Pre-Session Setup (collapses into Zen Focus Mode!) -->
+    <section id="setupCard" class="space-y-5">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-languages="st_title">Practice Studio</h1>
+        <p class="text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="st_sub">
+          Explain freely or practice Q&A with your AI Partner. Watch concepts light up live.
+        </p>
+      </div>
 
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D] mb-2" data-languages="st_topic_label">
-            What topic are you explaining?
+            What topic are you practicing?
           </label>
           <input type="text" id="topicInput" value="<?= e($preTopic) ?>"
                  data-languages-ph="st_topic_ph"
@@ -122,197 +130,402 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </details>
 
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <!-- Practice Style + Input + Pressure -->
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+            <button type="button" onclick="setStyleMode('feynman')" id="styleBtnFeynman"
+                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_style_feynman">
+              Monologue (Feynman)
+            </button>
+            <button type="button" onclick="setStyleMode('qa')" id="styleBtnQa"
+                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_style_qa">
+              AI Interview (Q&A)
+            </button>
+          </div>
+
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setInputMode('voice')" id="modeBtnVoice"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition">
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition">
               <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
               <span data-languages="st_mode_voice">Voice Mic</span>
             </button>
             <button type="button" onclick="setInputMode('typed')" id="modeBtnTyped"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition">
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition">
               <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
               <span data-languages="st_mode_typed">Typed Mode</span>
-            </button>
-            <button type="button" onclick="fillSampleDemo()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-white/60 dark:hover:bg-[#1F2421] transition">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span data-languages="st_mode_sample">Sample Demo</span>
             </button>
           </div>
 
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setPressureMode('chill')" id="pressBtnChill"
-                    class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_pressure_chill">
+                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_pressure_chill">
               Chill Study
             </button>
             <button type="button" onclick="setPressureMode('exam')" id="pressBtnExam"
-                    class="px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_pressure_exam">
+                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_pressure_exam">
               Exam Pressure (60s)
             </button>
           </div>
         </div>
-      </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-5">
+        <!-- Subtle Wellbeing Check-in + Ambience + Launch -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EFECE4] dark:border-[#232624]">
+          <div class="flex flex-wrap items-center gap-5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_stress_before">Stress right now:</span>
+              <div class="flex items-center gap-1" id="stressBeforeGroup">
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                  <button type="button" onclick="setStressBefore(<?= $i ?>)" data-sb="<?= $i ?>"
+                          class="w-7 h-7 rounded-lg text-xs font-mono font-bold border transition <?= $i === 3 ? 'bg-[#161816] text-white dark:bg-emerald-500 dark:text-[#0D0F0E] border-transparent' : 'bg-[#FAF9F6] dark:bg-[#0D0F0E] border-[#DCD7CD] dark:border-[#2A2E2B] text-[#5C605C]' ?>">
+                    <?= $i ?>
+                  </button>
+                <?php endfor; ?>
+              </div>
+            </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EFECE4] dark:border-[#232624]">
-          <div class="flex items-center gap-4">
-            <div class="font-mono text-2xl font-bold tracking-tight" id="timerDisplay">00:00</div>
-            <div class="flex items-center gap-2 text-xs font-mono">
-              <span class="px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-                Freezes: <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
-              </span>
-              <span class="px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-                Resets: <strong id="resetCountEl" class="text-[#15803D] dark:text-emerald-400">0</strong>
-              </span>
-              <span id="wpmBadge" class="hidden px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-                Words: <strong id="wordCountEl">0</strong>
-              </span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_amb_label">Ambience:</span>
+              <select id="ambienceSelect" onchange="updateAmbience()"
+                      class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] outline-none">
+                <option value="none" data-languages="st_amb_none">Silence</option>
+                <option value="rain" data-languages="st_amb_rain">Soft Rain</option>
+                <option value="clock" data-languages="st_amb_clock">Quiet Clock</option>
+              </select>
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5">
-            <button type="button" onclick="openPanicReset()"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
-              <i data-lucide="wind" class="w-4 h-4"></i>
-              <span data-languages="st_panic_btn">Panic Reset (15s)</span>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button type="button" onclick="quickSampleLaunch()"
+                    class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span data-languages="st_mode_sample">Sample Demo</span>
+            </button>
+            <button type="button" onclick="enterZenStudio()" id="btnEnterStudio"
+                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
+              <span data-languages="st_start_session">Enter Zen Studio</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
+        <div id="setupError" class="text-xs text-rose-600 dark:text-rose-400 font-medium"></div>
+      </div>
+    </section>
 
-        <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
-            <span id="freezeAlertText" data-languages="st_freeze_alert">Freeze detected — take a breath or keep going with the main idea.</span>
-          </div>
-          <button type="button" onclick="openPanicReset()" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition">
-            15s Reset
+    <!-- Step 2: ZEN FOCUS STUDIO (Living Constellation + AI Study Partner) -->
+    <section id="zenWorkspace" class="hidden space-y-5">
+
+      <!-- Compact Zen Top Bar -->
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span data-languages="st_edit_setup">Change Topic</span>
           </button>
+          <span class="text-[#DCD7CD] dark:text-[#2A2E2B]">|</span>
+          <span id="zenTopicTitle" class="font-bold text-sm"></span>
+          <span id="zenStyleBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"></span>
         </div>
 
-        <div id="voicePanel" class="space-y-4">
-          <div class="relative rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 flex flex-col items-center justify-center">
-            <canvas id="waveCanvas" width="700" height="96" class="w-full h-24"></canvas>
-            <div id="voiceBrowserNotice" class="hidden text-[11px] text-amber-700 dark:text-amber-400 mt-2">
-              Live speech-to-text works best in Chrome/Edge. You can still record audio visuals & edit text below!
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="font-mono text-xl font-bold" id="timerDisplay">00:00</div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+            Unlocked: <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
+          </span>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+            Freezes: <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
+          </span>
+          <button type="button" onclick="openPanicReset()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
+            <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+            <span data-languages="st_panic_btn">Panic Reset (15s)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Freeze Alert -->
+      <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
+          <span id="freezeAlertText" data-languages="st_freeze_alert">Freeze detected — take a calm breath or ask your Partner for a nudge.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="askPartnerQuestion()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-amber-300 dark:border-amber-700">Ask Partner</button>
+          <button type="button" onclick="openPanicReset()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white">15s Reset</button>
+        </div>
+      </div>
+
+      <!-- Main Split: Living Constellation (7 cols) + AI Study Partner (5 cols) -->
+      <div class="grid lg:grid-cols-12 gap-5">
+
+        <!-- LEFT: Living Knowledge Constellation + Voice Controls -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
+
+          <!-- Constellation Map -->
+          <div class="relative w-full h-[330px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden">
+            <!-- Status Pill -->
+            <div class="absolute top-3 left-3.5 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#151816]/90 border border-[#E5E1D8] dark:border-[#2A2E2B] text-[11px] font-mono font-semibold">
+              <span id="flowDot" class="w-2 h-2 rounded-full bg-[#8A8E8A]"></span>
+              <span id="flowStatusText">Ready</span>
             </div>
+
+            <!-- Live mini audio bar visualizer at bottom of constellation -->
+            <canvas id="waveCanvas" class="absolute bottom-0 left-0 w-full h-14 pointer-events-none opacity-80"></canvas>
+
+            <!-- SVG Connector Lines -->
+            <svg id="constellationSvg" viewBox="0 0 600 330" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+              <!-- Lines drawn dynamically in JS -->
+            </svg>
+
+            <!-- Center Topic Hub -->
+            <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
+                 class="absolute z-10 px-5 py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-sm shadow-lg text-center max-w-[190px] truncate transition-transform duration-75">
+              Topic
+            </div>
+
+            <!-- 5 Orbiting Mystery Concept Nodes -->
+            <div id="constellationNodes" class="absolute inset-0 z-10 pointer-events-none"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-3">
+          <!-- Voice / Typed Controls -->
+          <div id="voicePanel" class="flex flex-wrap items-center justify-center gap-3">
             <button type="button" id="btnRecordToggle" onclick="toggleVoiceRecording()"
                     class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
               <i data-lucide="mic" class="w-4 h-4"></i>
               <span id="btnRecordLabel" data-languages="st_start_voice">Start Speaking</span>
             </button>
           </div>
+
+          <div id="typedControls" class="hidden flex justify-center">
+            <button type="button" onclick="startTypedSession()"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span data-languages="st_start_typed">Start 60s Typed Run</span>
+            </button>
+          </div>
         </div>
 
-        <div id="typedControls" class="hidden flex justify-center">
-          <button type="button" id="btnTypedStart" onclick="startTypedSession()"
-                  class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition">
-            <i data-lucide="play" class="w-4 h-4"></i>
-            <span data-languages="st_start_typed">Start 60s Typed Run</span>
-          </button>
+        <!-- RIGHT: AI Study Partner Conversation + Live Transcript -->
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3 flex-1 flex flex-col">
+            <div class="flex items-center justify-between border-b border-[#EFECE4] dark:border-[#232624] pb-3">
+              <div class="flex items-center gap-2 font-bold text-sm">
+                <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                </span>
+                <span data-languages="st_partner_title">AI Study Partner</span>
+              </div>
+              <button type="button" onclick="askPartnerQuestion()" id="btnAskPartner"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold hover:border-[#161816] dark:hover:border-white transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
+                <span data-languages="st_ask_partner">Ask Next / Guide Me</span>
+              </button>
+            </div>
+
+            <!-- Partner Chat Bubbles -->
+            <div id="partnerFeed" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-xs">
+              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]">
+                Click <strong>Start Speaking</strong> (or <strong>Ask Next</strong>) and explain in your own words — watch the mystery nodes light up!
+              </div>
+            </div>
+
+            <!-- Live Transcript / Typed Input -->
+            <div class="flex-1 flex flex-col pt-1">
+              <label class="block text-[11px] font-semibold text-[#5C605C] dark:text-[#9CA39D] mb-1.5" data-languages="st_transcript_label">
+                Live explanation (editable before diagnosis):
+              </label>
+              <textarea id="explanationInput" rows="5" data-languages-ph="st_transcript_ph"
+                        placeholder="Speak into your mic or type here..."
+                        class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <span id="studioError" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium"></span>
+            <button type="button" onclick="submitForDiagnosis()"
+                    class="ml-auto inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition shadow-sm">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+              <span data-languages="st_finish_btn">Finish & Diagnose</span>
+            </button>
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] mb-2" data-languages="st_transcript_label">
-            Your live explanation (editable before diagnosis):
-          </label>
-          <textarea id="explanationInput" rows="5" data-languages-ph="st_transcript_ph"
-                    placeholder="Start speaking or type your explanation here..."
-                    class="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
-        </div>
-
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <span id="studioError" class="text-xs text-rose-600 dark:text-rose-400 font-medium"></span>
-          <button type="button" id="btnAnalyze" onclick="submitForDiagnosis()"
-                  class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
-            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
-            <span data-languages="st_finish_btn">Finish & Diagnose</span>
-          </button>
-        </div>
       </div>
-
     </section>
 
+    <!-- Loading Overlay -->
     <section id="loadingSection" class="hidden rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-12 text-center space-y-4">
       <div class="w-10 h-10 mx-auto rounded-full border-4 border-[#E5E1D8] dark:border-[#2A2E2B] border-t-[#15803D] dark:border-t-emerald-400 animate-spin"></div>
-      <p class="text-sm font-semibold" data-languages="st_analyzing">Analyzing clarity & blind spots with AI...</p>
+      <p class="text-sm font-semibold" data-languages="st_analyzing">Analyzing clarity, pauses & blind spots...</p>
     </section>
 
-    <section id="diagnosisSection" class="hidden space-y-6">
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFECE4] dark:border-[#232624] pb-5">
-          <div>
-            <div class="text-xs font-mono uppercase tracking-wider text-[#15803D] dark:text-emerald-400 font-bold" data-languages="st_diag_title">Session Diagnosis</div>
-            <h2 id="diagTopic" class="text-2xl font-extrabold mt-1"></h2>
-            <p id="diagSummary" class="text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1"></p>
+    <!-- Step 3: CLEAN, MODERN DIAGNOSIS REPORT -->
+    <section id="diagnosisSection" class="hidden space-y-5">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 space-y-6">
+
+        <!-- Sleek Header with SVG Score Ring (No clunky boxes!) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#EFECE4] dark:border-[#232624] pb-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-[#15803D] dark:text-emerald-400 font-bold" data-languages="st_diag_title">Session Diagnosis</span>
+              <span id="diagXp" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">+0 XP</span>
+            </div>
+            <h2 id="diagTopic" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+            <p id="diagSummary" class="text-sm text-[#5C605C] dark:text-[#A3AAA4] leading-relaxed"></p>
           </div>
-          <div class="text-center px-5 py-3 rounded-2xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <div class="text-[11px] font-semibold text-[#5C605C] dark:text-[#9CA39D]">SCORE</div>
-            <div id="diagScore" class="font-mono text-3xl font-extrabold text-[#15803D] dark:text-emerald-400">0%</div>
+
+          <!-- Circular SVG Ring -->
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-[#EFECE4] dark:text-[#232624]" />
+              <circle id="scoreRingCircle" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"
+                      stroke-dasharray="264" stroke-dashoffset="264" class="text-[#15803D] dark:text-emerald-400 transition-all duration-700" />
+            </svg>
+            <div class="absolute text-center">
+              <div id="diagScore" class="font-mono text-xl font-extrabold">0%</div>
+            </div>
           </div>
         </div>
 
+        <!-- Previous Attempt Comparison (shown if repeated topic!) -->
+        <div id="compareCard" class="hidden rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#15803D] dark:text-emerald-400" data-languages="st_compare_title">Progress vs. Last Attempt</span>
+          <span id="compareText" class="font-mono font-semibold"></span>
+        </div>
+
+        <!-- Audio Replay & Silence Timeline (shown if mic was recorded) -->
+        <div id="replayCard" class="hidden rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold flex items-center gap-2">
+              <i data-lucide="headphones" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
+              <span data-languages="st_replay_title">Voice Replay & Silence Timeline</span>
+            </span>
+            <div id="freezeMarkersList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <audio id="replayAudio" controls class="w-full h-9"></audio>
+        </div>
+
+        <!-- 3 Diagnosis Columns -->
         <div class="grid md:grid-cols-3 gap-4">
-          <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
+          <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#15803D] dark:text-emerald-400 flex items-center gap-1.5">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span data-languages="st_nailed">Nailed It</span>
             </h3>
             <ul id="diagNailed" class="text-xs space-y-1.5 text-[#1E241E] dark:text-[#D5DAD6] list-disc list-inside"></ul>
           </div>
 
-          <div class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-2">
+          <div class="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 space-y-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
               <i data-lucide="alert-triangle" class="w-4 h-4"></i> <span data-languages="st_unclear">Needs Clarity</span>
             </h3>
             <ul id="diagUnclear" class="text-xs space-y-1.5 text-[#2E271E] dark:text-[#D5DAD6] list-disc list-inside"></ul>
           </div>
 
-          <div class="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 space-y-2">
+          <div class="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/60 space-y-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-              <i data-lucide="x-circle" class="w-4 h-4"></i> <span data-languages="st_missing">Missing (Saved to Gap Vault)</span>
+              <i data-lucide="x-circle" class="w-4 h-4"></i> <span data-languages="st_missing">Missing (Saved to Vault)</span>
             </h3>
             <ul id="diagMissing" class="text-xs space-y-1.5 text-[#2E1E22] dark:text-[#D5DAD6] list-disc list-inside"></ul>
           </div>
         </div>
 
-        <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="text-[11px] font-mono font-bold uppercase text-[#15803D] dark:text-emerald-400" data-languages="st_followup">Examiner Follow-Up Question</div>
-            <p id="diagFollowup" class="text-sm font-semibold mt-1"></p>
-          </div>
-          <button type="button" onclick="readFollowupAloud()"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold hover:border-[#161816] transition">
-            <i data-lucide="volume-2" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
-            <span data-languages="st_read_aloud">Listen</span>
-          </button>
+        <!-- Jargon Check (if detected) -->
+        <div id="jargonCard" class="hidden rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 space-y-1">
+          <div class="text-[11px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300" data-languages="st_jargon_title">Plain-English Check</div>
+          <p id="jargonText" class="text-xs leading-relaxed"></p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <button type="button" onclick="downloadOfflineCheatSheet()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold hover:border-[#161816] transition">
-            <i data-lucide="download" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
-            <span data-languages="st_download_sheet">Download Offline Cheat Sheet (.html)</span>
-          </button>
+        <!-- Round 2: Follow-up Question + 20s Voice/Text Defense -->
+        <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#15803D] dark:text-emerald-400" data-languages="st_followup">Follow-Up Question & 20s Defense</div>
+              <p id="diagFollowup" class="text-sm font-semibold mt-1"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="readFollowupAloud()"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
+                <span data-languages="st_read_aloud">Listen</span>
+              </button>
+              <button type="button" onclick="openDefenseBox()" id="btnOpenDefense"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#15803D] dark:bg-emerald-500 text-white dark:text-[#0D0F0E] text-xs font-bold">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span data-languages="st_defend_btn">Defend in 20s</span>
+              </button>
+            </div>
+          </div>
 
+          <div id="defenseBox" class="hidden pt-2 border-t border-[#E5E1D8] dark:border-[#2A2E2B] space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <button type="button" onclick="toggleDefenseMic()" id="btnDefMic"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] font-bold">
+                <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D]"></i> <span>Speak Defense</span>
+              </button>
+              <span id="defenseTimerEl" class="font-bold text-amber-600 dark:text-amber-400">20s</span>
+            </div>
+            <textarea id="defenseInput" rows="2" placeholder="Answer the follow-up question in 1-2 sentences..."
+                      class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs outline-none"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span id="defenseResultText" class="text-xs font-medium text-[#15803D] dark:text-emerald-400"></span>
+              <button type="button" onclick="submitDefense()" id="btnSubmitDefense"
+                      class="px-4 py-2 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] text-xs font-bold" data-languages="st_defend_submit">
+                Check Defense
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ideal 60s Model Answer -->
+        <details class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+          <summary class="cursor-pointer px-4 py-3 text-xs font-bold flex items-center justify-between">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
+              <span data-languages="st_model_toggle">Show Ideal 60s Model Answer</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-[#E5E1D8] dark:border-[#2A2E2B] space-y-2">
+            <p id="diagModelAnswer" class="text-xs leading-relaxed text-[#2E312E] dark:text-[#D5DAD6]"></p>
+          </div>
+        </details>
+
+        <!-- Post-Session Wellbeing Stress Check -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE4] dark:border-[#232624]">
           <div class="flex items-center gap-2.5">
+            <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_stress_after">How stressed do you feel now?</span>
+            <div class="flex items-center gap-1" id="stressAfterGroup">
+              <?php for ($i = 1; $i <= 5; $i++): ?>
+                <button type="button" onclick="saveStressAfter(<?= $i ?>)" data-sa="<?= $i ?>"
+                        class="w-7 h-7 rounded-lg text-xs font-mono font-bold border bg-[#FAF9F6] dark:bg-[#0D0F0E] border-[#DCD7CD] dark:border-[#2A2E2B] hover:border-[#15803D] transition">
+                  <?= $i ?>
+                </button>
+              <?php endfor; ?>
+            </div>
+            <span id="stressSavedMsg" class="text-[11px] font-mono text-[#15803D] dark:text-emerald-400"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="downloadOfflineCheatSheet()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
+              <span data-languages="st_download_sheet">Offline Cheat Sheet (.html)</span>
+            </button>
             <button type="button" onclick="resetForNewRun()"
-                    class="px-4 py-2.5 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] text-xs font-bold" data-languages="st_new_run">
+                    class="px-4 py-2 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] text-xs font-bold" data-languages="st_new_run">
               Practice Again
             </button>
-            <a href="dashboard.php" class="px-4 py-2.5 rounded-xl border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold" data-languages="st_back">
+            <a href="dashboard.php" class="px-4 py-2 rounded-xl border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold" data-languages="st_back">
               Back to Dashboard
             </a>
           </div>
         </div>
+
       </div>
     </section>
 
   </main>
 
+  <!-- Fullscreen 15s Panic Reset -->
   <div id="panicModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/90 backdrop-blur-md flex items-center justify-center p-6">
     <div class="max-w-md w-full rounded-3xl bg-[#151816] border border-[#2A2E2B] p-8 text-center text-[#F3F4F2] space-y-6 shadow-2xl">
       <div class="text-xs font-mono uppercase tracking-widest text-emerald-400">Panic Reset • 4-4-4 Breathing</div>
@@ -321,7 +534,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         <span id="panicTimerText" class="font-mono text-xs text-emerald-300 mt-1">15s</span>
       </div>
       <p class="text-xs text-[#A3AAA4] leading-relaxed">
-        You do not need to remember every detail at once. Start with one simple anchor word and build from there.
+        You do not need to remember everything at once. Breathe gently and continue with one simple idea.
       </p>
       <button type="button" onclick="closePanicReset()"
               class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0D0F0E] font-bold text-sm transition">
@@ -334,60 +547,308 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     lucide.createIcons();
 
     const GAP_ID = <?= $gapId ?>;
+    const LOCALE_MAP = { en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' };
+    const NODE_POS = [
+      { xPct: 20, yPct: 20, svgX: 120, svgY: 66 },
+      { xPct: 80, yPct: 20, svgX: 480, svgY: 66 },
+      { xPct: 17, yPct: 70, svgX: 102, svgY: 231 },
+      { xPct: 50, yPct: 84, svgX: 300, svgY: 277 },
+      { xPct: 83, yPct: 70, svgX: 498, svgY: 231 }
+    ];
+
+    let styleMode = 'feynman';
     let inputMode = 'voice';
     let pressureMode = 'chill';
+    let stressBefore = 3;
     let imageBase64 = '';
+    let concepts = [];
+    let unlockedIds = new Set();
+
     let isSessionActive = false;
     let isPaused = false;
     let elapsedSec = 0;
     let hesitationsCount = 0;
     let panicResetsUsed = 0;
+    let freezeTimestamps = [];
     let timerInterval = null;
     let monitorInterval = null;
     let lastActivityAt = Date.now();
     let freezeTriggeredForPause = false;
     let backspaceBurst = 0;
     let lastBackspaceAt = 0;
-    let lastDiagnosis = null;
 
+    let currentSessionId = 0;
+    let lastDiagnosis = null;
     let mediaStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioUrl = '';
     let audioCtx = null;
     let analyser = null;
     let animFrame = null;
     let recognition = null;
     let committedTranscript = '';
+    let smoothVol = 0;
 
-    const LOCALE_MAP = { en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' };
+    // Ambience Audio
+    let ambientCtx = null;
+    let ambientNode = null;
+    let clockInterval = null;
 
-    function pickTopic(t) {
-      document.getElementById('topicInput').value = t;
+    const expBox = document.getElementById('explanationInput');
+
+    function pickTopic(t) { document.getElementById('topicInput').value = t; }
+
+    function setStressBefore(val) {
+      stressBefore = val;
+      document.querySelectorAll('[data-sb]').forEach(b => {
+        const active = Number(b.getAttribute('data-sb')) === val;
+        b.className = active
+          ? 'w-7 h-7 rounded-lg text-xs font-mono font-bold border transition bg-[#161816] text-white dark:bg-emerald-500 dark:text-[#0D0F0E] border-transparent'
+          : 'w-7 h-7 rounded-lg text-xs font-mono font-bold border transition bg-[#FAF9F6] dark:bg-[#0D0F0E] border-[#DCD7CD] dark:border-[#2A2E2B] text-[#5C605C]';
+      });
     }
 
-    function setInputMode(mode) {
-      inputMode = mode;
-      const isVoice = mode === 'voice';
-      document.getElementById('voicePanel').classList.toggle('hidden', !isVoice);
-      document.getElementById('typedControls').classList.toggle('hidden', isVoice);
-      document.getElementById('wpmBadge').classList.toggle('hidden', isVoice);
-
-      document.getElementById('modeBtnVoice').className = isVoice
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('modeBtnTyped').className = !isVoice
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+    function setStyleMode(m) {
+      styleMode = m;
+      const isF = m === 'feynman';
+      document.getElementById('styleBtnFeynman').className = isF ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('styleBtnQa').className = !isF ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
     }
 
-    function setPressureMode(mode) {
-      pressureMode = mode;
-      const isChill = mode === 'chill';
-      document.getElementById('pressBtnChill').className = isChill
-        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition'
-        : 'px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('pressBtnExam').className = !isChill
-        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition'
-        : 'px-3.5 py-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+    function setInputMode(m) {
+      inputMode = m;
+      const isV = m === 'voice';
+      document.getElementById('voicePanel').classList.toggle('hidden', !isV);
+      document.getElementById('typedControls').classList.toggle('hidden', isV);
+      document.getElementById('modeBtnVoice').className = isV ? 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('modeBtnTyped').className = !isV ? 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+    }
+
+    function setPressureMode(m) {
+      pressureMode = m;
+      const isC = m === 'chill';
+      document.getElementById('pressBtnChill').className = isC ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('pressBtnExam').className = !isC ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
       updateTimerDisplay();
+    }
+
+    // Procedural Exam Ambience (Zero MP3 files!)
+    function stopAmbience() {
+      clearInterval(clockInterval);
+      clockInterval = null;
+      if (ambientNode) { try { ambientNode.stop(); } catch (e) {} ambientNode = null; }
+      if (ambientCtx) { try { ambientCtx.close(); } catch (e) {} ambientCtx = null; }
+    }
+
+    function updateAmbience() {
+      stopAmbience();
+      const mode = document.getElementById('ambienceSelect').value;
+      if (mode === 'none') return;
+      ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (mode === 'rain') {
+        const bufSize = ambientCtx.sampleRate * 2;
+        const buf = ambientCtx.createBuffer(1, bufSize, ambientCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = data[i];
+        }
+        const src = ambientCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = ambientCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+        const gain = ambientCtx.createGain();
+        gain.gain.value = 0.08;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ambientCtx.destination);
+        src.start();
+        ambientNode = src;
+      } else if (mode === 'clock') {
+        clockInterval = setInterval(() => {
+          if (!ambientCtx) return;
+          const osc = ambientCtx.createOscillator();
+          const gain = ambientCtx.createGain();
+          osc.frequency.value = 780;
+          gain.gain.setValueAtTime(0.02, ambientCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ambientCtx.currentTime + 0.025);
+          osc.connect(gain);
+          gain.connect(ambientCtx.destination);
+          osc.start();
+          osc.stop(ambientCtx.currentTime + 0.03);
+        }, 1000);
+      }
+    }
+
+    function playSoftChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    async function enterZenStudio(isSample = false) {
+      const topic = document.getElementById('topicInput').value.trim();
+      const notes = document.getElementById('notesInput').value.trim();
+      const errEl = document.getElementById('setupError');
+      errEl.textContent = '';
+
+      if (!topic) {
+        errEl.textContent = 'Please enter a topic first.';
+        return;
+      }
+
+      const btn = document.getElementById('btnEnterStudio');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      try {
+        const res = await fetch('api/prepare.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, notes, language: getCurrentLang() })
+        });
+        const data = await res.json();
+        concepts = (data.ok && Array.isArray(data.concepts)) ? data.concepts : [];
+      } catch (e) {
+        concepts = [];
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      unlockedIds = new Set();
+      document.getElementById('zenTopicTitle').textContent = topic;
+      document.getElementById('centerHub').textContent = topic;
+      document.getElementById('zenStyleBadge').textContent = styleMode === 'qa' ? 'Q&A INTERVIEW' : 'FEYNMAN FLOW';
+
+      document.getElementById('setupCard').classList.add('hidden');
+      document.getElementById('zenWorkspace').classList.remove('hidden');
+
+      renderConstellation();
+      resizeWaveCanvas();
+      renderWaveLoop();
+
+      if (styleMode === 'qa' && !isSample) {
+        askPartnerQuestion(true);
+      }
+    }
+
+    function exitZenStudio() {
+      stopVoiceRecording();
+      stopTimers();
+      document.getElementById('zenWorkspace').classList.add('hidden');
+      document.getElementById('setupCard').classList.remove('hidden');
+    }
+
+    function renderConstellation() {
+      const svg = document.getElementById('constellationSvg');
+      const container = document.getElementById('constellationNodes');
+      svg.innerHTML = '';
+      container.innerHTML = '';
+
+      const isDark = document.documentElement.classList.contains('dark');
+      concepts.slice(0, 5).forEach((c, idx) => {
+        const pos = NODE_POS[idx];
+        const unlocked = unlockedIds.has(c.id);
+
+        // Curved SVG connector from center (300, 152) to node
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const midX = (300 + pos.svgX) / 2;
+        const midY = (152 + pos.svgY) / 2 - 18;
+        path.setAttribute('d', `M 300 152 Q ${midX} ${midY} ${pos.svgX} ${pos.svgY}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', unlocked ? (isDark ? '#34D399' : '#15803D') : (isDark ? '#2A2E2B' : '#DCD7CD'));
+        path.setAttribute('stroke-width', unlocked ? '2.5' : '1.5');
+        if (unlocked) path.setAttribute('class', 'svg-flow');
+        svg.appendChild(path);
+
+        // Satellite Node Card
+        const card = document.createElement('div');
+        card.style.left = pos.xPct + '%';
+        card.style.top = pos.yPct + '%';
+        card.style.transform = 'translate(-50%, -50%)';
+        card.className = unlocked
+          ? 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-xs font-bold shadow-md text-center max-w-[165px] node-unlocked'
+          : 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#151816]/90 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-xs font-mono font-bold text-center shadow-sm';
+        card.textContent = unlocked ? '✓ ' + c.label : `🔒 Concept #${idx + 1}`;
+        container.appendChild(card);
+      });
+
+      document.getElementById('unlockedCountEl').textContent = `${unlockedIds.size}/${Math.max(1, concepts.length)}`;
+    }
+
+    function checkKeywordUnlocks(text) {
+      if (!text || concepts.length === 0) return;
+      const lower = text.toLowerCase();
+      let changed = false;
+
+      concepts.forEach(c => {
+        if (unlockedIds.has(c.id)) return;
+        const kws = Array.isArray(c.keywords) ? c.keywords : [];
+        const matched = kws.some(k => k && lower.includes(String(k).toLowerCase()));
+        if (matched) {
+          unlockedIds.add(c.id);
+          changed = true;
+          playSoftChime();
+        }
+      });
+
+      if (changed) renderConstellation();
+    }
+
+    async function askPartnerQuestion(speakAloud = true) {
+      const btn = document.getElementById('btnAskPartner');
+      btn.disabled = true;
+      const topic = document.getElementById('topicInput').value.trim();
+      const lockedLabels = concepts.filter(c => !unlockedIds.has(c.id)).map(c => c.label);
+
+      try {
+        const res = await fetch('api/partner.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic,
+            transcript: expBox.value.trim(),
+            locked_labels: lockedLabels,
+            language: getCurrentLang()
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.reply) {
+          const feed = document.getElementById('partnerFeed');
+          const bubble = document.createElement('div');
+          bubble.className = 'p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]';
+          bubble.textContent = data.reply;
+          feed.appendChild(bubble);
+          feed.scrollTop = feed.scrollHeight;
+          if (speakAloud) speakText(data.reply);
+        }
+      } catch (e) {}
+      btn.disabled = false;
+    }
+
+    function speakText(text) {
+      if (!text || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = LOCALE_MAP[getCurrentLang()] || 'en-US';
+      window.speechSynthesis.speak(u);
     }
 
     function updateTimerDisplay() {
@@ -422,7 +883,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           freezeTriggeredForPause = true;
           registerFreeze();
         }
-      }, 1000);
+      }, 500);
     }
 
     function stopTimers() {
@@ -433,18 +894,14 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
     function registerFreeze(customMsg = null) {
       hesitationsCount++;
+      freezeTimestamps.push(elapsedSec);
       document.getElementById('freezeCountEl').textContent = hesitationsCount;
-      const banner = document.getElementById('freezeAlertBanner');
-      if (customMsg) {
-        document.getElementById('freezeAlertText').textContent = customMsg;
-      }
-      banner.classList.remove('hidden');
+      if (customMsg) document.getElementById('freezeAlertText').textContent = customMsg;
+      document.getElementById('freezeAlertBanner').classList.remove('hidden');
     }
 
-    const expBox = document.getElementById('explanationInput');
     expBox.addEventListener('input', () => {
-      const words = expBox.value.trim() ? expBox.value.trim().split(/\s+/).length : 0;
-      document.getElementById('wordCountEl').textContent = words;
+      checkKeywordUnlocks(expBox.value);
       lastActivityAt = Date.now();
       freezeTriggeredForPause = false;
       document.getElementById('freezeAlertBanner').classList.add('hidden');
@@ -454,15 +911,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       if (!isSessionActive || inputMode !== 'typed') return;
       if (e.key === 'Backspace') {
         const now = Date.now();
-        if (now - lastBackspaceAt < 4000) {
-          backspaceBurst++;
-        } else {
-          backspaceBurst = 1;
-        }
+        backspaceBurst = (now - lastBackspaceAt < 4000) ? backspaceBurst + 1 : 1;
         lastBackspaceAt = now;
         if (backspaceBurst >= 8 && !freezeTriggeredForPause) {
           freezeTriggeredForPause = true;
-          registerFreeze("Lots of erasing detected — don't aim for perfection, just get the core points out!");
+          registerFreeze("Lots of erasing — just get your key thoughts down!");
         }
       }
     });
@@ -470,17 +923,15 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function startTypedSession() {
       elapsedSec = 0;
       hesitationsCount = 0;
+      freezeTimestamps = [];
       document.getElementById('freezeCountEl').textContent = '0';
       startTimers();
       expBox.focus();
     }
 
     async function toggleVoiceRecording() {
-      if (isSessionActive && mediaStream) {
-        stopVoiceRecording();
-      } else {
-        await startVoiceRecording();
-      }
+      if (isSessionActive && mediaStream) stopVoiceRecording();
+      else await startVoiceRecording();
     }
 
     async function startVoiceRecording() {
@@ -488,21 +939,36 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (err) {
-        document.getElementById('studioError').textContent = 'Microphone access denied. Switch to Typed Mode or Sample Demo!';
+        document.getElementById('studioError').textContent = 'Microphone blocked. Switch to Typed Mode!';
         return;
       }
 
       elapsedSec = 0;
       hesitationsCount = 0;
+      freezeTimestamps = [];
+      audioChunks = [];
+      recordedAudioUrl = '';
       document.getElementById('freezeCountEl').textContent = '0';
       committedTranscript = expBox.value.trim();
+
+      if (window.MediaRecorder) {
+        try {
+          mediaRecorder = new MediaRecorder(mediaStream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            if (audioChunks.length > 0) {
+              recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/webm' }));
+            }
+          };
+          mediaRecorder.start();
+        } catch (e) {}
+      }
 
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(mediaStream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 128;
       source.connect(analyser);
-      drawWaveform();
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
@@ -521,46 +987,33 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               interim += text;
             }
           }
-          expBox.value = committedTranscript + (interim ? ' ' + interim : '');
+          const combined = committedTranscript + (interim ? ' ' + interim : '');
+          expBox.value = combined;
+          checkKeywordUnlocks(combined);
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
           document.getElementById('freezeAlertBanner').classList.add('hidden');
         };
-
-        recognition.onend = () => {
-          if (isSessionActive && !isPaused) {
-            try { recognition.start(); } catch (e) {}
-          }
-        };
+        recognition.onend = () => { if (isSessionActive && !isPaused) { try { recognition.start(); } catch (e) {} } };
         try { recognition.start(); } catch (e) {}
-      } else {
-        document.getElementById('voiceBrowserNotice').classList.remove('hidden');
       }
 
       const btn = document.getElementById('btnRecordToggle');
       btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm';
       const dict = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.en;
       document.getElementById('btnRecordLabel').textContent = dict.st_stop_voice;
-
       startTimers();
     }
 
     function stopVoiceRecording() {
       stopTimers();
-      if (recognition) {
-        try { recognition.onend = null; recognition.stop(); } catch (e) {}
-        recognition = null;
-      }
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-        audioCtx = null;
-      }
-      cancelAnimationFrame(animFrame);
-      clearWaveCanvas();
+      if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (e) {} }
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      analyser = null;
+      smoothVol = 0;
+      document.getElementById('centerHub').style.transform = 'translate(-50%, -50%) scale(1)';
 
       const btn = document.getElementById('btnRecordToggle');
       btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm';
@@ -568,58 +1021,78 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('btnRecordLabel').textContent = dict.st_start_voice;
     }
 
-    function drawWaveform() {
+    function resizeWaveCanvas() {
       const canvas = document.getElementById('waveCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(50, Math.floor(rect.height * dpr));
+      canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function renderWaveLoop() {
+      const canvas = document.getElementById('waveCanvas');
+      if (!canvas || document.getElementById('zenWorkspace').classList.contains('hidden')) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
       const ctx = canvas.getContext('2d');
-      const data = new Uint8Array(analyser.frequencyBinCount);
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
 
-      function frame() {
-        if (!analyser) return;
-        analyser.getByteFrequencyData(data);
-        const isDark = document.documentElement.classList.contains('dark');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const bars = 42;
-        const step = Math.floor(data.length / bars);
-        const barW = canvas.width / bars;
+      let rawVol = 0;
+      const bars = 48;
+      const bins = new Uint8Array(64);
+      if (analyser && isSessionActive && !isPaused) {
+        analyser.getByteFrequencyData(bins);
         let sum = 0;
-
-        for (let i = 0; i < bars; i++) {
-          const val = data[i * step];
-          sum += val;
-          const h = Math.max(6, (val / 255) * (canvas.height - 14));
-          const x = i * barW + 4;
-          const y = (canvas.height - h) / 2;
-          ctx.fillStyle = isDark ? '#34D399' : '#15803D';
-          ctx.beginPath();
-          ctx.roundRect(x, y, Math.max(4, barW - 8), h, 4);
-          ctx.fill();
-        }
-
-        const avgVol = sum / bars;
-        if (avgVol > 14) {
+        for (let i = 0; i < 36; i++) sum += bins[i];
+        rawVol = sum / 36;
+        if (rawVol > 14) {
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
           document.getElementById('freezeAlertBanner').classList.add('hidden');
         }
-        animFrame = requestAnimationFrame(frame);
       }
-      frame();
-    }
+      smoothVol += (rawVol - smoothVol) * 0.2;
 
-    function clearWaveCanvas() {
-      const canvas = document.getElementById('waveCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const hubScale = 1 + Math.min(0.14, smoothVol * 0.0018);
+      document.getElementById('centerHub').style.transform = `translate(-50%, -50%) scale(${hubScale.toFixed(3)})`;
+
+      const dot = document.getElementById('flowDot');
+      const statusTxt = document.getElementById('flowStatusText');
+      if (!isSessionActive) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#8A8E8A]';
+        statusTxt.textContent = 'Ready';
+      } else if (isPaused) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusTxt.textContent = 'Paused';
+      } else if (Date.now() - lastActivityAt > 7000) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+        statusTxt.textContent = 'Freeze detected';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        statusTxt.textContent = 'Listening live';
+      }
+
+      const barW = w / bars;
+      for (let i = 0; i < bars; i++) {
+        const val = isSessionActive ? bins[i % 36] : 10;
+        const barH = Math.max(4, (val / 255) * (h - 8));
+        ctx.fillStyle = isDark ? 'rgba(52, 211, 153, 0.5)' : 'rgba(21, 128, 61, 0.35)';
+        ctx.fillRect(i * barW + 2, h - barH, Math.max(2, barW - 4), barH);
+      }
+
+      animFrame = requestAnimationFrame(renderWaveLoop);
     }
 
     let panicTimer = null;
     function openPanicReset() {
       isPaused = true;
       panicResetsUsed++;
-      document.getElementById('resetCountEl').textContent = panicResetsUsed;
       document.getElementById('panicModal').classList.remove('hidden');
-
       let left = 15;
       const phases = (TRANSLATIONS[getCurrentLang()] && TRANSLATIONS[getCurrentLang()].breath_phases) || ['Inhale', 'Hold', 'Exhale'];
       document.getElementById('panicTimerText').textContent = `${left}s`;
@@ -629,11 +1102,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       panicTimer = setInterval(() => {
         left--;
         document.getElementById('panicTimerText').textContent = `${Math.max(0, left)}s`;
-        const phaseIdx = Math.floor((15 - left) / 4) % phases.length;
-        document.getElementById('panicPhaseText').textContent = phases[phaseIdx];
-        if (left <= 0) {
-          closePanicReset();
-        }
+        document.getElementById('panicPhaseText').textContent = phases[Math.floor((15 - left) / 4) % phases.length];
+        if (left <= 0) closePanicReset();
       }, 1000);
     }
 
@@ -650,16 +1120,16 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       const file = e.target.files[0];
       if (!file) { imageBase64 = ''; return; }
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           const maxW = 1024;
           const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          imageBase64 = canvas.toDataURL('image/jpeg', 0.75);
+          const c = document.createElement('canvas');
+          c.width = img.width * scale;
+          c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          imageBase64 = c.toDataURL('image/jpeg', 0.75);
           document.getElementById('imageStatus').textContent = `Ready (${Math.round(imageBase64.length / 1024)} KB)`;
         };
         img.src = ev.target.result;
@@ -667,24 +1137,28 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       reader.readAsDataURL(file);
     }
 
-    function fillSampleDemo() {
+    async function quickSampleLaunch() {
       const lang = getCurrentLang();
       if (lang === 'pl') {
         document.getElementById('topicInput').value = 'Fotosynteza';
-        expBox.value = 'Fotosynteza zachodzi w chloroplastach roślin. Roślina pobiera wodę i dwutlenek węgla i przy pomocy światła słonecznego zamienia je w glukozę oraz tlen. Zapomniałem dokładnie, jak nazywają się te dwie fazy...';
+        expBox.value = 'Fotosynteza zachodzi w chloroplastach roślin. Roślina pobiera wodę i dwutlenek węgla przy świetle słonecznym i wytwarza glukozę oraz tlen.';
       } else {
         document.getElementById('topicInput').value = 'Photosynthesis';
-        expBox.value = 'Photosynthesis happens inside plant chloroplasts. Using sunlight, plants take in water and carbon dioxide to produce glucose and release oxygen. I forgot the exact names of the light-dependent and dark stages though.';
+        expBox.value = 'Photosynthesis happens inside plant chloroplasts. Using sunlight, plants absorb water and carbon dioxide to produce glucose sugar and release oxygen.';
       }
       elapsedSec = 38;
       hesitationsCount = 1;
-      document.getElementById('freezeCountEl').textContent = '1';
+      freezeTimestamps = [19];
+      await enterZenStudio(true);
+      checkKeywordUnlocks(expBox.value);
       updateTimerDisplay();
+      document.getElementById('freezeCountEl').textContent = '1';
     }
 
     async function submitForDiagnosis() {
       if (isSessionActive && mediaStream) stopVoiceRecording();
       stopTimers();
+      stopAmbience();
 
       const topic = document.getElementById('topicInput').value.trim();
       const transcript = expBox.value.trim();
@@ -692,16 +1166,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       const errEl = document.getElementById('studioError');
       errEl.textContent = '';
 
-      if (!topic) {
-        errEl.textContent = 'Please enter a topic first.';
-        return;
-      }
-      if (transcript.length < 15) {
-        errEl.textContent = 'Please share a bit more explanation (at least a few sentences).';
+      if (!topic || transcript.length < 15) {
+        errEl.textContent = 'Please add a bit more explanation before diagnosing.';
         return;
       }
 
-      document.getElementById('studioWorkspace').classList.add('hidden');
+      document.getElementById('zenWorkspace').classList.add('hidden');
       document.getElementById('loadingSection').classList.remove('hidden');
 
       try {
@@ -709,6 +1179,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            action: 'diagnose',
             topic,
             notes,
             image_base64: imageBase64,
@@ -719,6 +1190,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             duration_sec: Math.max(10, elapsedSec),
             hesitations_count: hesitationsCount,
             panic_resets_used: panicResetsUsed,
+            stress_before: stressBefore,
             gap_id: GAP_ID
           })
         });
@@ -726,23 +1198,73 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Analysis failed.');
 
+        currentSessionId = data.session_id;
         lastDiagnosis = { topic, ...data.diagnosis };
-        renderDiagnosis(topic, data.diagnosis);
+        renderDiagnosis(topic, data.diagnosis, data.xp_earned || 0, data.previous_attempt);
       } catch (err) {
         document.getElementById('loadingSection').classList.add('hidden');
-        document.getElementById('studioWorkspace').classList.remove('hidden');
+        document.getElementById('zenWorkspace').classList.remove('hidden');
         errEl.textContent = err.message;
       }
     }
 
-    function renderDiagnosis(topic, d) {
+    function renderDiagnosis(topic, d, xpEarned, prev) {
       document.getElementById('loadingSection').classList.add('hidden');
       document.getElementById('diagnosisSection').classList.remove('hidden');
 
       document.getElementById('diagTopic').textContent = topic;
       document.getElementById('diagSummary').textContent = d.summary || '';
       document.getElementById('diagScore').textContent = `${d.score}%`;
+      document.getElementById('diagXp').textContent = `+${xpEarned} XP`;
       document.getElementById('diagFollowup').textContent = d.followup_question || '';
+      document.getElementById('diagModelAnswer').textContent = d.model_answer || '';
+
+      // Animate SVG score ring
+      const offset = 264 - (264 * (d.score / 100));
+      setTimeout(() => {
+        document.getElementById('scoreRingCircle').style.strokeDashoffset = offset;
+      }, 80);
+
+      // Compare with previous attempt
+      const compCard = document.getElementById('compareCard');
+      if (prev && typeof prev.score !== 'undefined') {
+        const diff = d.score - Number(prev.score);
+        const fDiff = hesitationsCount - Number(prev.hesitations_count);
+        document.getElementById('compareText').textContent =
+          `${prev.score}% → ${d.score}% (${diff >= 0 ? '+' + diff : diff}%) • Freezes: ${prev.hesitations_count} → ${hesitationsCount} (${fDiff <= 0 ? fDiff : '+' + fDiff})`;
+        compCard.classList.remove('hidden');
+      } else {
+        compCard.classList.add('hidden');
+      }
+
+      // Replay Audio + Silence Markers
+      const replayCard = document.getElementById('replayCard');
+      if (recordedAudioUrl) {
+        const audioEl = document.getElementById('replayAudio');
+        audioEl.src = recordedAudioUrl;
+        const mList = document.getElementById('freezeMarkersList');
+        mList.innerHTML = '';
+        freezeTimestamps.forEach((sec, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+          b.textContent = `Pause #${idx + 1} (${sec}s)`;
+          b.onclick = () => { audioEl.currentTime = Math.max(0, sec - 2); audioEl.play(); };
+          mList.appendChild(b);
+        });
+        replayCard.classList.remove('hidden');
+      } else {
+        replayCard.classList.add('hidden');
+      }
+
+      // Jargon Check
+      const jargonCard = document.getElementById('jargonCard');
+      if (d.jargon_check && d.jargon_check.trim() !== '') {
+        document.getElementById('jargonText').textContent = d.jargon_check;
+        jargonCard.classList.remove('hidden');
+      } else {
+        jargonCard.classList.add('hidden');
+      }
 
       fillList('diagNailed', d.nailed);
       fillList('diagUnclear', d.unclear);
@@ -750,29 +1272,99 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       lucide.createIcons();
     }
 
-    function fillList(elId, items) {
-      const ul = document.getElementById(elId);
+    function fillList(id, items) {
+      const ul = document.getElementById(id);
       ul.innerHTML = '';
-      (items || []).forEach(item => {
+      (items || []).forEach(x => {
         const li = document.createElement('li');
-        li.textContent = item;
+        li.textContent = x;
         ul.appendChild(li);
       });
     }
 
     function readFollowupAloud() {
-      const text = document.getElementById('diagFollowup').textContent;
-      if (!text || !window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = LOCALE_MAP[getCurrentLang()] || 'en-US';
-      window.speechSynthesis.speak(utter);
+      speakText(document.getElementById('diagFollowup').textContent);
+    }
+
+    // Round 2: 20s Defense
+    let defTimer = null;
+    let defRec = null;
+    function openDefenseBox() {
+      document.getElementById('defenseBox').classList.remove('hidden');
+      let left = 20;
+      document.getElementById('defenseTimerEl').textContent = '20s';
+      clearInterval(defTimer);
+      defTimer = setInterval(() => {
+        left--;
+        document.getElementById('defenseTimerEl').textContent = `${Math.max(0, left)}s`;
+        if (left <= 0) clearInterval(defTimer);
+      }, 1000);
+    }
+
+    function toggleDefenseMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      if (defRec) { try { defRec.stop(); } catch (e) {} defRec = null; return; }
+      defRec = new SpeechRec();
+      defRec.lang = LOCALE_MAP[getCurrentLang()] || 'en-US';
+      defRec.onresult = e => {
+        document.getElementById('defenseInput').value = e.results[0][0].transcript;
+      };
+      defRec.start();
+    }
+
+    async function submitDefense() {
+      clearInterval(defTimer);
+      if (defRec) { try { defRec.stop(); } catch (e) {} defRec = null; }
+      const answer = document.getElementById('defenseInput').value.trim();
+      if (!answer) return;
+
+      const btn = document.getElementById('btnSubmitDefense');
+      btn.disabled = true;
+      try {
+        const res = await fetch('api/analyze.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'defense',
+            session_id: currentSessionId,
+            topic: lastDiagnosis.topic,
+            followup_question: lastDiagnosis.followup_question,
+            defense_transcript: answer,
+            language: getCurrentLang()
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('diagScore').textContent = `${data.new_score}%`;
+          const offset = 264 - (264 * (data.new_score / 100));
+          document.getElementById('scoreRingCircle').style.strokeDashoffset = offset;
+          document.getElementById('defenseResultText').textContent = `+${data.bonus_points}% • ${data.feedback}`;
+          btn.classList.add('hidden');
+        }
+      } catch (e) {}
+      btn.disabled = false;
+    }
+
+    async function saveStressAfter(val) {
+      document.querySelectorAll('[data-sa]').forEach(b => {
+        const active = Number(b.getAttribute('data-sa')) === val;
+        b.className = active
+          ? 'w-7 h-7 rounded-lg text-xs font-mono font-bold border bg-[#15803D] text-white dark:bg-emerald-500 dark:text-[#0D0F0E] border-transparent'
+          : 'w-7 h-7 rounded-lg text-xs font-mono font-bold border bg-[#FAF9F6] dark:bg-[#0D0F0E] border-[#DCD7CD] dark:border-[#2A2E2B]';
+      });
+      await fetch('api/analyze.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'stress_after', session_id: currentSessionId, stress_before: stressBefore, stress_after: val })
+      });
+      document.getElementById('stressSavedMsg').textContent = 'Saved';
     }
 
     function downloadOfflineCheatSheet() {
       if (!lastDiagnosis) return;
       const d = lastDiagnosis;
-      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.topic} — Cheat Sheet</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:16px;background:#f6f4ef;color:#161816}h1{font-size:22px}.card{background:#fff;border:1px solid #e5e1d8;border-radius:12px;padding:16px;margin-top:12px}li{margin:6px 0}</style></head><body><h1>${d.topic} — Score: ${d.score}%</h1><p>${d.summary}</p><div class="card"><h3>Missing Concepts to Review</h3><ul>${(d.missing||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card"><h3>Follow-up Question</h3><p>${d.followup_question}</p></div></body></html>`;
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.topic} — Cheat Sheet</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:16px;background:#f6f4ef;color:#161816}.card{background:#fff;border:1px solid #e5e1d8;border-radius:12px;padding:16px;margin-top:12px}li{margin:6px 0}</style></head><body><h1>${d.topic} — ${d.score}%</h1><p>${d.summary}</p><div class="card"><h3>Missing Concepts</h3><ul>${(d.missing||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card"><h3>Model 60s Answer</h3><p>${d.model_answer || ''}</p></div></body></html>`;
       const blob = new Blob([html], { type: 'text/html' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -782,15 +1374,20 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
     function resetForNewRun() {
       document.getElementById('diagnosisSection').classList.add('hidden');
-      document.getElementById('studioWorkspace').classList.remove('hidden');
+      document.getElementById('setupCard').classList.remove('hidden');
+      document.getElementById('defenseBox').classList.add('hidden');
+      document.getElementById('btnSubmitDefense').classList.remove('hidden');
+      document.getElementById('defenseResultText').textContent = '';
+      document.getElementById('stressSavedMsg').textContent = '';
       expBox.value = '';
       elapsedSec = 0;
       hesitationsCount = 0;
       panicResetsUsed = 0;
-      document.getElementById('freezeCountEl').textContent = '0';
-      document.getElementById('resetCountEl').textContent = '0';
+      freezeTimestamps = [];
       updateTimerDisplay();
     }
+
+    window.addEventListener('resize', resizeWaveCanvas);
   </script>
 </body>
 </html>
