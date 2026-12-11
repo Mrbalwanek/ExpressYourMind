@@ -44,6 +44,7 @@ function callAdaptionWithRetry(string $url, array $payload): array {
 }
 
 $pdo = getDB();
+$isDemo = !empty($user['is_demo']);
 $action = $input['action'] ?? 'diagnose';
 $langCode = $input['language'] ?? 'en';
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
@@ -54,6 +55,21 @@ if ($action === 'stress_after') {
     $sessionId = (int)($input['session_id'] ?? 0);
     $stressBefore = max(1, min(5, (int)($input['stress_before'] ?? 3)));
     $stressAfter = max(1, min(5, (int)($input['stress_after'] ?? 2)));
+
+    if ($isDemo) {
+        if (!empty($_SESSION['demo_sessions'])) {
+            foreach ($_SESSION['demo_sessions'] as &$ds) {
+                if ((int)$ds['id'] === $sessionId) {
+                    $fb = json_decode((string)$ds['ai_feedback_json'], true) ?: [];
+                    $fb['stress_before'] = $stressBefore;
+                    $fb['stress_after'] = $stressAfter;
+                    $ds['ai_feedback_json'] = json_encode($fb, JSON_UNESCAPED_UNICODE);
+                }
+            }
+        }
+        echo json_encode(['ok' => true]);
+        exit;
+    }
 
     $stmt = $pdo->prepare('SELECT ai_feedback_json FROM sessions WHERE id = ? AND user_id = ? LIMIT 1');
     $stmt->execute([$sessionId, $user['id']]);
@@ -69,7 +85,7 @@ if ($action === 'stress_after') {
     exit;
 }
 
-// ACTION 2: Plain-English Jargon Check evaluation
+// ACTION 2: Plain-English Jargon Check
 if ($action === 'jargon') {
     $topic = trim((string)($input['topic'] ?? ''));
     $jargonPrompt = trim((string)($input['jargon_prompt'] ?? ''));
@@ -104,7 +120,11 @@ if ($action === 'jargon') {
         exit;
     }
     $xpBonus = !empty($j['clear']) ? 10 : 5;
-    $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpBonus, $user['id']]);
+    if ($isDemo) {
+        $_SESSION['demo_xp_bonus'] = (int)($_SESSION['demo_xp_bonus'] ?? 0) + $xpBonus;
+    } else {
+        $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpBonus, $user['id']]);
+    }
 
     echo json_encode(['ok' => true, 'clear' => !empty($j['clear']), 'xp_bonus' => $xpBonus, 'feedback' => (string)$j['feedback']]);
     exit;
@@ -117,7 +137,7 @@ if ($action === 'defense') {
     $question = trim((string)($input['followup_question'] ?? ''));
     $answer = trim((string)($input['defense_transcript'] ?? ''));
 
-    if ($sessionId <= 0 || mb_strlen($answer) < 5) {
+    if ($sessionId === 0 || mb_strlen($answer) < 5) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'error' => 'Please provide a short spoken or typed answer.']);
         exit;
@@ -149,20 +169,32 @@ if ($action === 'defense') {
 
     $bonus = max(0, min(20, (int)$def['bonus_points']));
     $resolved = !empty($def['resolved']);
-
-    $pdo->prepare('UPDATE sessions SET score = LEAST(100, score + ?) WHERE id = ? AND user_id = ?')
-        ->execute([$bonus, $sessionId, $user['id']]);
-
-    $newScoreStmt = $pdo->prepare('SELECT score FROM sessions WHERE id = ? AND user_id = ?');
-    $newScoreStmt->execute([$sessionId, $user['id']]);
-    $newScore = (int)$newScoreStmt->fetchColumn();
-
-    if ($resolved) {
-        $pdo->prepare("UPDATE knowledge_gaps SET status = 'mastered' WHERE session_id = ? AND user_id = ? LIMIT 1")
-            ->execute([$sessionId, $user['id']]);
-    }
     $xpBonus = 15 + $bonus;
-    $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpBonus, $user['id']]);
+    $newScore = 0;
+
+    if ($isDemo) {
+        $_SESSION['demo_xp_bonus'] = (int)($_SESSION['demo_xp_bonus'] ?? 0) + $xpBonus;
+        if (!empty($_SESSION['demo_sessions'])) {
+            foreach ($_SESSION['demo_sessions'] as &$ds) {
+                if ((int)$ds['id'] === $sessionId) {
+                    $ds['score'] = min(100, (int)$ds['score'] + $bonus);
+                    $newScore = (int)$ds['score'];
+                }
+            }
+        }
+    } else {
+        $pdo->prepare('UPDATE sessions SET score = LEAST(100, score + ?) WHERE id = ? AND user_id = ?')
+            ->execute([$bonus, $sessionId, $user['id']]);
+        $newScoreStmt = $pdo->prepare('SELECT score FROM sessions WHERE id = ? AND user_id = ?');
+        $newScoreStmt->execute([$sessionId, $user['id']]);
+        $newScore = (int)$newScoreStmt->fetchColumn();
+
+        if ($resolved) {
+            $pdo->prepare("UPDATE knowledge_gaps SET status = 'mastered' WHERE session_id = ? AND user_id = ? LIMIT 1")
+                ->execute([$sessionId, $user['id']]);
+        }
+        $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpBonus, $user['id']]);
+    }
 
     echo json_encode([
         'ok' => true,
@@ -187,7 +219,7 @@ $hesitations = max(0, (int)($input['hesitations_count'] ?? 0));
 $resets = max(0, (int)($input['panic_resets_used'] ?? 0));
 $stressBefore = max(1, min(5, (int)($input['stress_before'] ?? 3)));
 $depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
-$gapId = max(0, (int)($input['gap_id'] ?? 0));
+$gapId = (int)($input['gap_id'] ?? 0);
 
 if ($topic === '' || mb_strlen($transcript) < 10) {
     http_response_code(400);
@@ -195,9 +227,20 @@ if ($topic === '' || mb_strlen($transcript) < 10) {
     exit;
 }
 
-$prevStmt = $pdo->prepare('SELECT score, hesitations_count, created_at FROM sessions WHERE user_id = ? AND LOWER(topic) = LOWER(?) ORDER BY created_at DESC LIMIT 1');
-$prevStmt->execute([$user['id'], $topic]);
-$prevAttempt = $prevStmt->fetch() ?: null;
+$prevAttempt = null;
+if ($isDemo && !empty($_SESSION['demo_sessions'])) {
+    foreach (array_reverse($_SESSION['demo_sessions']) as $ds) {
+        if (mb_strtolower($ds['topic']) === mb_strtolower($topic)) {
+            $prevAttempt = $ds;
+            break;
+        }
+    }
+}
+if (!$prevAttempt) {
+    $prevStmt = $pdo->prepare('SELECT score, hesitations_count, created_at FROM sessions WHERE user_id = ? AND LOWER(topic) = LOWER(?) ORDER BY created_at DESC LIMIT 1');
+    $prevStmt->execute([$user['id'], $topic]);
+    $prevAttempt = $prevStmt->fetch() ?: null;
+}
 
 $depthInstruction = $depth === 'detailed'
     ? 'Evaluation depth: DETAILED EXAM. Expect specific terms, dates, steps, and precise mechanisms.'
@@ -267,7 +310,7 @@ if (isset($apiJson['choices'][0]['message']['content'])) {
 }
 
 $aiText = trim($aiText);
-$aiText = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $aiText);
+$aiText = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt = $aiText);
 $diagnosis = json_decode($aiText, true);
 
 if (!is_array($diagnosis) || !isset($diagnosis['score'])) {
@@ -287,37 +330,70 @@ $diagnosis['model_answer'] = (string)($diagnosis['model_answer'] ?? '');
 $diagnosis['jargon_check'] = (string)($diagnosis['jargon_check'] ?? '');
 $diagnosis['stress_before'] = $stressBefore;
 
-$ins = $pdo->prepare('INSERT INTO sessions (user_id, topic, mode, pressure_mode, language, transcript, score, hesitations_count, panic_resets_used, duration_sec, ai_feedback_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-$ins->execute([
-    $user['id'],
-    mb_substr($topic, 0, 190),
-    $mode,
-    $pressureMode,
-    $langCode,
-    $transcript,
-    $score,
-    $hesitations,
-    $resets,
-    $durationSec,
-    json_encode($diagnosis, JSON_UNESCAPED_UNICODE)
-]);
-$sessionId = (int)$pdo->lastInsertId();
+$xpEarned = 20 + (int)round($score / 4) + ($gapId !== 0 && $score >= 70 ? 25 : 0);
 
-if ($gapId > 0 && $score >= 70) {
-    $pdo->prepare("UPDATE knowledge_gaps SET status = 'mastered' WHERE id = ? AND user_id = ?")
-        ->execute([$gapId, $user['id']]);
-}
-
-$gapIns = $pdo->prepare("INSERT INTO knowledge_gaps (user_id, session_id, topic, concept_text, status) VALUES (?, ?, ?, ?, 'open')");
-foreach ($diagnosis['missing'] as $miss) {
-    $miss = trim((string)$miss);
-    if ($miss !== '') {
-        $gapIns->execute([$user['id'], $sessionId, mb_substr($topic, 0, 190), $miss]);
+if ($isDemo) {
+    // Store Demo attempts ONLY in this visitor's private PHP session (never pollutes shared DB!)
+    $sessionId = time();
+    $_SESSION['demo_sessions'][] = [
+        'id' => $sessionId,
+        'topic' => mb_substr($topic, 0, 190),
+        'mode' => $mode,
+        'pressure_mode' => $pressureMode,
+        'score' => $score,
+        'hesitations_count' => $hesitations,
+        'panic_resets_used' => $resets,
+        'duration_sec' => $durationSec,
+        'transcript' => $transcript,
+        'ai_feedback_json' => json_encode($diagnosis, JSON_UNESCAPED_UNICODE),
+        'created_at' => date('Y-m-d H:i:s')
+    ];
+    if ($gapId !== 0 && $score >= 70) {
+        $_SESSION['demo_closed_gaps'][$gapId] = true;
     }
-}
+    foreach ($diagnosis['missing'] as $idx => $miss) {
+        $miss = trim((string)$miss);
+        if ($miss !== '') {
+            $_SESSION['demo_gaps'][] = [
+                'id' => -($sessionId + $idx + 1),
+                'topic' => mb_substr($topic, 0, 190),
+                'concept_text' => $miss,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+        }
+    }
+    $_SESSION['demo_xp_bonus'] = (int)($_SESSION['demo_xp_bonus'] ?? 0) + $xpEarned;
+} else {
+    $ins = $pdo->prepare('INSERT INTO sessions (user_id, topic, mode, pressure_mode, language, transcript, score, hesitations_count, panic_resets_used, duration_sec, ai_feedback_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $ins->execute([
+        $user['id'],
+        mb_substr($topic, 0, 190),
+        $mode,
+        $pressureMode,
+        $langCode,
+        $transcript,
+        $score,
+        $hesitations,
+        $resets,
+        $durationSec,
+        json_encode($diagnosis, JSON_UNESCAPED_UNICODE)
+    ]);
+    $sessionId = (int)$pdo->lastInsertId();
 
-$xpEarned = 20 + (int)round($score / 4) + ($gapId > 0 && $score >= 70 ? 25 : 0);
-$pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpEarned, $user['id']]);
+    if ($gapId > 0 && $score >= 70) {
+        $pdo->prepare("UPDATE knowledge_gaps SET status = 'mastered' WHERE id = ? AND user_id = ?")
+            ->execute([$gapId, $user['id']]);
+    }
+
+    $gapIns = $pdo->prepare("INSERT INTO knowledge_gaps (user_id, session_id, topic, concept_text, status) VALUES (?, ?, ?, ?, 'open')");
+    foreach ($diagnosis['missing'] as $miss) {
+        $miss = trim((string)$miss);
+        if ($miss !== '') {
+            $gapIns->execute([$user['id'], $sessionId, mb_substr($topic, 0, 190), $miss]);
+        }
+    }
+    $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpEarned, $user['id']]);
+}
 
 echo json_encode([
     'ok' => true,

@@ -42,6 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExpressYourMind — Calm Oral & Exam Confidence</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
       document.documentElement.classList.add('dark');
@@ -65,8 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=3" defer></script>
-  <script src="assets/js/languages.js?v=3" defer></script>
+  <script src="assets/js/theme.js?v=11" defer></script>
+  <script src="assets/js/languages.js?v=11" defer></script>
   <style>
     @keyframes wavePulse {
       0%, 100% { transform: scaleY(0.35); }
@@ -83,22 +86,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="index.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-        <span class="w-8 h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2">
+      <a href="index.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
+        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </span>
         <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
       </a>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-9 h-9 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
           <i id="iconMoon" data-lucide="moon" class="w-4 h-4"></i>
           <i id="iconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
         </button>
 
-        <div class="flex items-center gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-1">
+        <div class="flex items-center gap-0.5 sm:gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5 sm:p-1">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
           <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
@@ -108,8 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 lg:py-14 space-y-12">
-    <div class="grid lg:grid-cols-12 gap-10 items-center">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-14 space-y-12">
+    <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
       <section class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#15803D] dark:text-emerald-400 text-xs font-semibold">
@@ -117,12 +120,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <span data-languages="badge_wellbeing">Student Wellbeing & Oral Confidence</span>
         </div>
 
-        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
           <span data-languages="hero_title_1">Turn exam anxiety into</span><br />
           <span class="text-[#15803D] dark:text-emerald-400" data-languages="hero_title_2">calm, spoken clarity.</span>
         </h1>
 
-        <p class="text-[#4B4F4B] dark:text-[#A3AAA4] text-base sm:text-lg leading-relaxed max-w-xl" data-languages="hero_sub">
+        <p class="text-[#4B4F4B] dark:text-[#A3AAA4] text-sm sm:text-lg leading-relaxed max-w-xl" data-languages="hero_sub">
           Explain any school topic out loud or in writing before your test. We detect stress freezes in real time, guide a 15s breathing reset when you go blank, and save only what you missed.
         </p>
 
@@ -130,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <form method="POST">
             <input type="hidden" name="action" value="demo" />
             <button type="submit"
-                    class="whitespace-nowrap inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
+                    class="whitespace-nowrap inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm w-full sm:w-auto">
               <i data-lucide="play" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
               <span data-languages="demo_btn">Try Instant Demo</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -141,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </span>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 shadow-sm space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -153,15 +156,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <div class="grid sm:grid-cols-12 gap-4 items-center">
             <div class="sm:col-span-7 space-y-3">
               <div class="flex items-center justify-between bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-xl px-3.5 py-2.5">
-                <div class="flex items-center gap-1 h-6">
-                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0s"></span>
-                  <span class="w-1 h-6 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.15s"></span>
-                  <span class="w-1 h-3 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.3s"></span>
-                  <span class="w-1 h-5 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.45s"></span>
-                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.2s"></span>
-                  <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic" data-languages="preview_quote">"Glycolysis splits glucose..."</span>
+                <div class="flex items-center gap-1 h-6 overflow-hidden">
+                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0s"></span>
+                  <span class="w-1 h-6 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.15s"></span>
+                  <span class="w-1 h-3 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.3s"></span>
+                  <span class="w-1 h-5 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.45s"></span>
+                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.2s"></span>
+                  <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic truncate" data-languages="preview_quote">"Glycolysis splits glucose..."</span>
                 </div>
-                <span class="font-mono text-[11px] font-bold">00:42</span>
+                <span class="font-mono text-[11px] font-bold shrink-0 ml-2">00:42</span>
               </div>
 
               <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
@@ -195,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </section>
 
       <section class="lg:col-span-5">
-        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-7 shadow-sm">
+        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 shadow-sm">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] mb-6">
             <button type="button" onclick="switchAuthTab('login')" id="tabBtnLogin"
                     class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'login' ? 'bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm' : 'text-[#5C605C] dark:text-[#9CA39D]' ?>"
@@ -259,6 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <script>
     lucide.createIcons();
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
