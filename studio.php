@@ -37,8 +37,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=12" defer></script>
-  <script src="assets/js/languages.js?v=12" defer></script>
+  <script src="assets/js/theme.js?v=13" defer></script>
+  <script src="assets/js/languages.js?v=13" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -59,7 +59,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
-  <!-- Mobile-Optimized Top Bar -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
       <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
@@ -616,6 +615,14 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let clockInterval = null;
     let tickStep = 0;
 
+    let availableVoices = [];
+    if (window.speechSynthesis) {
+      availableVoices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        availableVoices = window.speechSynthesis.getVoices();
+      };
+    }
+
     const expBox = document.getElementById('explanationInput');
 
     function dict() {
@@ -920,18 +927,58 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    // Restores original, clean natural female voice without pitch distortion
+    // Voice scoring: heavily penalizes robotic SAPI Desktop voices, always prioritizes natural/online/google female voices
+    function getBestVoice(langCode) {
+      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices().length)
+        ? window.speechSynthesis.getVoices()
+        : availableVoices;
+      if (!voices || !voices.length) return null;
+
+      const prefix = langCode.toLowerCase().slice(0, 2);
+      const matching = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(prefix));
+      if (!matching.length) return null;
+
+      matching.sort((a, b) => {
+        const score = v => {
+          let s = 0;
+          const n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase();
+          // Never pick robotic SAPI5 Desktop voices if modern ones exist
+          if (n.includes('desktop') || n.includes('sapi')) s -= 600;
+          if (n.includes('natural') || n.includes('online') || n.includes('neural')) s += 500;
+          if (n.includes('google')) s += 400;
+          // Natural female voice names
+          if (n.includes('zofia') || n.includes('agnieszka') || n.includes('paulina') || n.includes('jenny') || n.includes('aria') || n.includes('female')) {
+            s += 60;
+          }
+          // Male penalties
+          if (n.includes('marek') || n.includes('adam') || n.includes('david') || (n.includes('male') && !n.includes('female'))) {
+            s -= 80;
+          }
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      return matching[0];
+    }
+
     function speakText(text) {
       if (!text || !window.speechSynthesis || !partnerVoiceEnabled) return;
       window.speechSynthesis.cancel();
+
+      // If voices array hasn't finished loading in browser, wait 180ms and retry
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) {
+        setTimeout(() => speakText(text), 180);
+        return;
+      }
+
       const u = new SpeechSynthesisUtterance(text);
       const langCode = getCurrentLang();
       u.lang = LOCALE_MAP[langCode] || 'en-US';
 
-      const voices = window.speechSynthesis.getVoices();
-      const match = voices.find(v => v.lang.toLowerCase().startsWith(langCode.toLowerCase()) && /natural|google|zofia|agnieszka|paulina|jenny|female/i.test(v.name))
-                 || voices.find(v => v.lang.toLowerCase().startsWith(langCode.toLowerCase()));
-      if (match) u.voice = match;
+      const best = getBestVoice(langCode);
+      if (best) u.voice = best;
       u.rate = 1.0;
       u.pitch = 1.0;
       window.speechSynthesis.speak(u);
@@ -1383,7 +1430,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       speakText(document.getElementById('diagFollowup').textContent);
     }
 
-    // Interactive Jargon Check
     async function submitJargon() {
       const ans = document.getElementById('jargonInput').value.trim();
       if (ans.length < 4 || !lastDiagnosis) return;
@@ -1411,7 +1457,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    // Round 2: Single-Use 45s Defense (strictly one attempt per session)
     let defTimer = null;
     let defRec = null;
     let defActiveMic = false;
