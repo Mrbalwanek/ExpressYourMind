@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/auth.php';
 $user = requireLogin();
 $pdo = getDB();
 
-$stmt = $pdo->prepare('SELECT id, topic, mode, pressure_mode, score, hesitations_count, panic_resets_used, duration_sec, transcript, ai_feedback_json, created_at FROM sessions WHERE user_id = ? ORDER BY created_at ASC LIMIT 12');
+$stmt = $pdo->prepare('SELECT id, topic, mode, pressure_mode, score, hesitations_count, panic_resets_used, duration_sec, transcript, ai_feedback_json, created_at FROM sessions WHERE user_id = ? ORDER BY created_at ASC LIMIT 24');
 $stmt->execute([$user['id']]);
 $sessions = $stmt->fetchAll();
 
@@ -14,6 +14,27 @@ $openGaps = $gapStmt->fetchAll();
 $masteredStmt = $pdo->prepare("SELECT COUNT(*) FROM knowledge_gaps WHERE user_id = ? AND status = 'mastered'");
 $masteredStmt->execute([$user['id']]);
 $masteredCount = (int)$masteredStmt->fetchColumn();
+
+// If on Demo account, seamlessly overlay session-specific attempts without touching public MySQL
+if (!empty($user['is_demo'])) {
+    $user['xp'] += (int)($_SESSION['demo_xp_bonus'] ?? 0);
+    if (!empty($_SESSION['demo_sessions'])) {
+        foreach ($_SESSION['demo_sessions'] as $ds) {
+            $sessions[] = $ds;
+        }
+    }
+    if (!empty($_SESSION['demo_closed_gaps'])) {
+        $openGaps = array_filter($openGaps, fn($g) => empty($_SESSION['demo_closed_gaps'][(int)$g['id']]));
+        $masteredCount += count($_SESSION['demo_closed_gaps']);
+    }
+    if (!empty($_SESSION['demo_gaps'])) {
+        foreach ($_SESSION['demo_gaps'] as $dg) {
+            if (empty($_SESSION['demo_closed_gaps'][(int)$dg['id']])) {
+                array_unshift($openGaps, $dg);
+            }
+        }
+    }
+}
 
 $sessionCount = count($sessions);
 $avgScore = $sessionCount > 0 ? (int)round(array_sum(array_column($sessions, 'score')) / $sessionCount) : 0;
@@ -91,44 +112,45 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=9" defer></script>
-  <script src="assets/js/languages.js?v=9" defer></script>
+  <script src="assets/js/theme.js?v=12" defer></script>
+  <script src="assets/js/languages.js?v=12" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
-  <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
-      <a href="dashboard.php" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-        <span class="w-8 h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
+  <!-- Mobile-Optimized Top Navbar -->
+  <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
+      <a href="dashboard.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
+        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </span>
         <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <?php if ($user['is_demo']): ?>
-          <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
+          <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
             Demo Profile
           </span>
         <?php endif; ?>
 
         <button type="button" id="btnInstallPwa" onclick="installPwa()"
-                class="hidden items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                class="hidden items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <i data-lucide="download" class="w-3 h-3"></i>
           <span data-languages="btn_install">Install App</span>
         </button>
 
-        <div class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] font-semibold">
-          Lv.<?= $level ?> • <span id="userXpEl" class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
+        <div class="font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] font-semibold">
+          Lv.<?= $level ?> • <span class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
         </div>
 
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
-          <i id="iconMoon" data-lucide="moon" class="w-4 h-4"></i>
-          <i id="iconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+          <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
 
-        <div class="flex items-center gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-1">
+        <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
           <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
@@ -136,14 +158,14 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
 
         <a href="logout.php" data-languages="nav_logout"
-           class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-3 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+           class="text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2 sm:px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
           Log out
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-6 py-8 space-y-7">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-7">
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -243,6 +265,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
     </div>
 
+    <!-- Chart + Gap Vault -->
     <div class="grid lg:grid-cols-12 gap-6">
 
       <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
@@ -374,7 +397,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
     const openGapsData = <?= json_encode($openGaps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?> || [];
     let chartInstance = null;
 
-    // PWA registration & install prompt
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }

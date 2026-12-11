@@ -37,8 +37,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=10" defer></script>
-  <script src="assets/js/languages.js?v=10" defer></script>
+  <script src="assets/js/theme.js?v=12" defer></script>
+  <script src="assets/js/languages.js?v=12" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -59,21 +59,22 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
+  <!-- Mobile-Optimized Top Bar -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
-      <a href="dashboard.php" class="inline-flex items-center gap-2 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
+      <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
         <span data-languages="st_back">Back to Dashboard</span>
       </a>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
-          <i id="iconMoon" data-lucide="moon" class="w-4 h-4"></i>
-          <i id="iconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+          <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
 
-        <div class="flex items-center gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-1">
+        <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
           <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
@@ -83,7 +84,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-7 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
 
     <!-- Step 1: Pre-Session Setup -->
     <section id="setupCard" class="space-y-5">
@@ -94,7 +95,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </p>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-5">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 space-y-5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D] mb-2" data-languages="st_topic_label">
             What topic are you practicing?
@@ -228,27 +229,27 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     <!-- Step 2: ZEN FOCUS STUDIO -->
     <section id="zenWorkspace" class="hidden space-y-5">
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span data-languages="st_edit_setup">Change Topic</span>
           </button>
           <span class="text-[#DCD7CD] dark:text-[#2A2E2B]">|</span>
-          <span id="zenTopicTitle" class="font-bold text-sm"></span>
-          <span id="zenStyleBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"></span>
+          <span id="zenTopicTitle" class="font-bold text-sm max-w-[140px] sm:max-w-none truncate"></span>
+          <span id="zenStyleBadge" class="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"></span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="font-mono text-xl font-bold" id="timerDisplay">00:00</div>
-          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="font-mono text-lg sm:text-xl font-bold" id="timerDisplay">00:00</div>
+          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
             <span data-languages="st_unlocked_lbl">Unlocked:</span> <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
           </span>
-          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
             <span data-languages="st_freezes_lbl">Freezes:</span> <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
           </span>
           <button type="button" onclick="openPanicReset()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
             <i data-lucide="wind" class="w-3.5 h-3.5"></i>
             <span data-languages="st_panic_btn">Panic Reset (15s)</span>
           </button>
@@ -256,7 +257,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       </div>
 
       <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+        <div class="flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
           <span id="freezeAlertText" data-languages="st_freeze_alert">Freeze detected — take a calm breath or ask your Partner for a nudge.</span>
         </div>
@@ -269,9 +270,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       <div class="grid lg:grid-cols-12 gap-5">
 
         <!-- LEFT: Living Constellation -->
-        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-5 flex flex-col justify-between space-y-4">
 
-          <div id="constellationBox" class="relative w-full h-[340px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden transition-all">
+          <div id="constellationBox" class="relative w-full h-[300px] sm:h-[340px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden transition-all">
             <div class="absolute top-3 left-3.5 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#151816]/90 border border-[#E5E1D8] dark:border-[#2A2E2B] text-[11px] font-mono font-semibold">
               <span id="flowDot" class="w-2 h-2 rounded-full bg-[#8A8E8A]"></span>
               <span id="flowStatusText">Ready</span>
@@ -286,7 +287,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <svg id="constellationSvg" viewBox="0 0 600 340" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
 
             <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
-                 class="absolute z-20 px-5 py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-sm shadow-lg text-center max-w-[200px] truncate transition-transform duration-75">
+                 class="absolute z-20 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-xs sm:text-sm shadow-lg text-center max-w-[160px] sm:max-w-[200px] truncate transition-transform duration-75">
               Topic
             </div>
 
@@ -311,7 +312,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </div>
 
         <!-- RIGHT: AI Study Partner -->
-        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-3 flex-1 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
               <div class="flex items-center gap-2 font-bold text-sm">
@@ -321,11 +322,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
                 <span data-languages="st_partner_title">AI Study Partner</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <select id="voiceGenderSelect" title="Voice gender"
-                        class="text-[11px] font-semibold px-2 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] outline-none">
-                  <option value="female">♀ Voice</option>
-                  <option value="male">♂ Voice</option>
-                </select>
                 <button type="button" onclick="togglePartnerMute()" id="btnVoiceToggle" title="Mute/Unmute AI voice"
                         class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] flex items-center justify-center text-[#15803D] dark:text-emerald-400 transition">
                   <i id="iconVoiceOn" data-lucide="volume-2" class="w-4 h-4"></i>
@@ -376,7 +372,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
     <!-- Step 3: DIAGNOSIS REPORT -->
     <section id="diagnosisSection" class="hidden space-y-5">
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-7 space-y-6">
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#EFECE4] dark:border-[#232624] pb-6">
           <div class="space-y-2 max-w-2xl">
@@ -620,14 +616,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let clockInterval = null;
     let tickStep = 0;
 
-    let availableVoices = [];
-    if (window.speechSynthesis) {
-      availableVoices = window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => {
-        availableVoices = window.speechSynthesis.getVoices();
-      };
-    }
-
     const expBox = document.getElementById('explanationInput');
 
     function dict() {
@@ -862,8 +850,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         card.style.top = pos.yPct + '%';
         card.style.transform = 'translate(-50%, -50%)';
         card.className = unlocked
-          ? 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-xs font-bold shadow-md text-center whitespace-nowrap max-w-[190px] truncate node-unlocked'
-          : 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#151816]/95 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-xs font-mono font-bold text-center whitespace-nowrap shadow-sm';
+          ? 'absolute pointer-events-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-[10px] sm:text-xs font-bold shadow-md text-center whitespace-nowrap max-w-[135px] sm:max-w-[190px] truncate node-unlocked'
+          : 'absolute pointer-events-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/95 dark:bg-[#151816]/95 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-[10px] sm:text-xs font-mono font-bold text-center whitespace-nowrap shadow-sm';
         card.textContent = unlocked ? '✓ ' + c.label : `🔒 ${conceptWord} #${idx + 1}`;
         container.appendChild(card);
       });
@@ -932,48 +920,20 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    function pickBestVoice(langCode, gender) {
-      const voices = availableVoices.length ? availableVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
-      const prefix = langCode.toLowerCase();
-      const matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
-      if (!matching.length) return { voice: null, pitchFallback: gender === 'male' ? 0.84 : 1.0 };
-
-      const maleRx = /marek|adam|krzysztof|pawel|david|guy|mark|ryan|andrew|christopher|jorge|alvaro|conrad|killian|stefan|male/i;
-      const femaleRx = /zofia|paulina|agnieszka|jenny|aria|sara|emma|sonia|elena|katja|amala|female/i;
-
-      const scored = matching.sort((a, b) => {
-        const score = v => {
-          let s = 0;
-          if (/natural|online/i.test(v.name)) s += 100;
-          if (/google/i.test(v.name)) s += 60;
-          if (!v.localService) s += 30;
-          if (gender === 'male' && maleRx.test(v.name)) s += 200;
-          if (gender === 'female' && femaleRx.test(v.name)) s += 200;
-          return s;
-        };
-        return score(b) - score(a);
-      });
-
-      const chosen = scored[0];
-      const isChosenMale = maleRx.test(chosen.name);
-      let pitchFallback = 1.0;
-      if (gender === 'male' && !isChosenMale) pitchFallback = 0.84;
-      if (gender === 'female' && isChosenMale) pitchFallback = 1.15;
-
-      return { voice: chosen, pitchFallback };
-    }
-
+    // Restores original, clean natural female voice without pitch distortion
     function speakText(text) {
-      if (!text || !window.speechSynthesis) return;
+      if (!text || !window.speechSynthesis || !partnerVoiceEnabled) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const langCode = getCurrentLang();
-      const gender = document.getElementById('voiceGenderSelect')?.value || 'female';
       u.lang = LOCALE_MAP[langCode] || 'en-US';
-      const picked = pickBestVoice(langCode, gender);
-      if (picked.voice) u.voice = picked.voice;
-      u.rate = 1.02;
-      u.pitch = picked.pitchFallback;
+
+      const voices = window.speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang.toLowerCase().startsWith(langCode.toLowerCase()) && /natural|google|zofia|agnieszka|paulina|jenny|female/i.test(v.name))
+                 || voices.find(v => v.lang.toLowerCase().startsWith(langCode.toLowerCase()));
+      if (match) u.voice = match;
+      u.rate = 1.0;
+      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
     }
 
@@ -1451,7 +1411,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    // Round 2: Single-Use 45s Defense (cannot reset timer by clicking again!)
+    // Round 2: Single-Use 45s Defense (strictly one attempt per session)
     let defTimer = null;
     let defRec = null;
     let defActiveMic = false;
