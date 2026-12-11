@@ -34,8 +34,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=7" defer></script>
-  <script src="assets/js/languages.js?v=7" defer></script>
+  <script src="assets/js/theme.js?v=8" defer></script>
+  <script src="assets/js/languages.js?v=8" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -130,7 +130,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </details>
 
-        <!-- 4 Clean Selectors: Style | Input | Pressure | Detail Depth -->
+        <!-- 4 Selectors -->
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setStyleMode('feynman')" id="styleBtnFeynman"
@@ -252,7 +252,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </div>
       </div>
 
-      <!-- Freeze Alert -->
       <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
@@ -275,14 +274,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               <span id="flowStatusText">Ready</span>
             </div>
 
-            <!-- Async Constellation Loader (spins cleanly while AI prepares nodes!) -->
-            <div id="constellationLoader" class="hidden absolute inset-0 z-30 bg-[#FAF9F6]/80 dark:bg-[#0A0C0B]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+            <div id="constellationLoader" class="hidden absolute inset-0 z-30 bg-[#FAF9F6]/85 dark:bg-[#0A0C0B]/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
               <div class="w-9 h-9 rounded-full border-4 border-[#DCD7CD] dark:border-[#2A2E2B] border-t-[#15803D] dark:border-t-emerald-400 animate-spin"></div>
               <span class="text-xs font-mono font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_preparing">Mapping key concepts...</span>
             </div>
 
             <canvas id="waveCanvas" class="absolute bottom-0 left-0 w-full h-14 pointer-events-none opacity-80"></canvas>
-
             <svg id="constellationSvg" viewBox="0 0 600 340" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
 
             <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
@@ -313,7 +310,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         <!-- RIGHT: AI Study Partner -->
         <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-3 flex-1 flex flex-col">
-            <div class="flex items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
               <div class="flex items-center gap-2 font-bold text-sm">
                 <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
                   <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
@@ -321,6 +318,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
                 <span data-languages="st_partner_title">AI Study Partner</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <select id="voiceGenderSelect" title="Voice gender"
+                        class="text-[11px] font-semibold px-2 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] outline-none">
+                  <option value="female">♀ Voice</option>
+                  <option value="male">♂ Voice</option>
+                </select>
                 <button type="button" onclick="togglePartnerMute()" id="btnVoiceToggle" title="Mute/Unmute AI voice"
                         class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] flex items-center justify-center text-[#15803D] dark:text-emerald-400 transition">
                   <i id="iconVoiceOn" data-lucide="volume-2" class="w-4 h-4"></i>
@@ -439,10 +441,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <p id="jargonText" class="text-xs leading-relaxed"></p>
         </div>
 
+        <!-- Round 2: Follow-Up & 45s Live Defense -->
         <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="text-[11px] font-mono font-bold uppercase text-[#15803D] dark:text-emerald-400" data-languages="st_followup">Follow-Up Question & 20s Defense</div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#15803D] dark:text-emerald-400" data-languages="st_followup">Follow-Up Question & 45s Defense</div>
               <p id="diagFollowup" class="text-sm font-semibold mt-1"></p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -454,7 +457,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               <button type="button" onclick="openDefenseBox()" id="btnOpenDefense"
                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#15803D] dark:bg-emerald-500 text-white dark:text-[#0D0F0E] text-xs font-bold">
                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                <span data-languages="st_defend_btn">Defend in 20s</span>
+                <span>45s Defense</span>
               </button>
             </div>
           </div>
@@ -462,13 +465,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <div id="defenseBox" class="hidden pt-2 border-t border-[#E5E1D8] dark:border-[#2A2E2B] space-y-2.5">
             <div class="flex items-center justify-between text-xs font-mono">
               <button type="button" onclick="toggleDefenseMic()" id="btnDefMic"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] font-bold">
+                      class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] font-bold transition">
                 <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D]"></i>
-                <span data-languages="st_speak_def">Speak Defense</span>
+                <span id="defMicLabel" data-languages="st_speak_def">Speak Defense</span>
               </button>
-              <span id="defenseTimerEl" class="font-bold text-amber-600 dark:text-amber-400">20s</span>
+              <span id="defenseTimerEl" class="font-bold text-amber-600 dark:text-amber-400">45s</span>
             </div>
-            <textarea id="defenseInput" rows="2" data-languages-ph="st_def_ph" placeholder="Answer the follow-up question in 1-2 sentences..."
+            <textarea id="defenseInput" rows="3" data-languages-ph="st_def_ph" placeholder="Speak with the mic above or type your answer in 1-2 sentences..."
                       class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs outline-none"></textarea>
             <div class="flex items-center justify-between gap-2">
               <span id="defenseResultText" class="text-xs font-medium text-[#15803D] dark:text-emerald-400"></span>
@@ -569,8 +572,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let unlockedIds = new Set();
     let partnerVoiceEnabled = true;
 
+    let hasStartedRun = false;
     let isSessionActive = false;
     let isPaused = false;
+    let manualPausedAt = 0;
     let elapsedSec = 0;
     let hesitationsCount = 0;
     let panicResetsUsed = 0;
@@ -600,7 +605,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let clockInterval = null;
     let tickStep = 0;
 
-    // Load best voices early
     let availableVoices = [];
     if (window.speechSynthesis) {
       availableVoices = window.speechSynthesis.getVoices();
@@ -701,13 +705,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       if (mode === 'none') return;
       ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (mode === 'rain') {
-        const bufSize = ambientCtx.sampleRate * 2;
+        const bufSize = ambientCtx.sampleRate * 3;
         const buf = ambientCtx.createBuffer(1, bufSize, ambientCtx.sampleRate);
         const data = buf.getChannelData(0);
         let lastOut = 0;
         for (let i = 0; i < bufSize; i++) {
           const white = Math.random() * 2 - 1;
-          data[i] = (lastOut + 0.03 * white) / 1.03;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = data[i];
         }
         const src = ambientCtx.createBufferSource();
@@ -715,9 +719,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         src.loop = true;
         const filter = ambientCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 650;
+        filter.frequency.value = 420;
         const gain = ambientCtx.createGain();
-        gain.gain.value = 0.08;
+        gain.gain.value = 0.018;
         src.connect(filter);
         filter.connect(gain);
         gain.connect(ambientCtx.destination);
@@ -746,7 +750,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       } catch (e) {}
     }
 
-    // Instant entry into Zen Studio + async background concept loading
     async function enterZenStudio(isSample = false) {
       const topic = document.getElementById('topicInput').value.trim();
       const notes = document.getElementById('notesInput').value.trim();
@@ -757,6 +760,17 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         errEl.textContent = 'Please enter a topic first.';
         return;
       }
+
+      hasStartedRun = false;
+      manualPausedAt = 0;
+      elapsedSec = 0;
+      hesitationsCount = 0;
+      panicResetsUsed = 0;
+      freezeTimestamps = [];
+      recordedAudioUrl = '';
+      audioChunks = [];
+      document.getElementById('freezeCountEl').textContent = '0';
+      updateTimerDisplay();
 
       concepts = [];
       unlockedIds = new Set();
@@ -898,23 +912,36 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    // Smart natural-voice selector (prioritizes Natural / Online / Google over robotic SAPI!)
-    function pickBestVoice(langCode) {
+    function pickBestVoice(langCode, gender) {
       const voices = availableVoices.length ? availableVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
       const prefix = langCode.toLowerCase();
       const matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
-      if (!matching.length) return null;
+      if (!matching.length) return { voice: null, pitchFallback: gender === 'male' ? 0.85 : 1.0 };
 
-      return matching.sort((a, b) => {
+      const maleRx = /marek|adam|krzysztof|pawel|david|guy|mark|ryan|andrew|christopher|jorge|alvaro|conrad|killian|stefan|male/i;
+      const femaleRx = /zofia|paulina|agnieszka|jenny|aria|sara|emma|sonia|elena|katja|amala|female/i;
+
+      let matchedGender = false;
+      const scored = matching.sort((a, b) => {
         const score = v => {
           let s = 0;
           if (/natural|online/i.test(v.name)) s += 100;
           if (/google/i.test(v.name)) s += 60;
           if (!v.localService) s += 30;
+          if (gender === 'male' && maleRx.test(v.name)) { s += 200; matchedGender = true; }
+          if (gender === 'female' && femaleRx.test(v.name)) { s += 200; matchedGender = true; }
           return s;
         };
         return score(b) - score(a);
-      })[0];
+      });
+
+      const chosen = scored[0];
+      const isChosenMale = maleRx.test(chosen.name);
+      let pitchFallback = 1.0;
+      if (gender === 'male' && !isChosenMale) pitchFallback = 0.85;
+      if (gender === 'female' && isChosenMale) pitchFallback = 1.15;
+
+      return { voice: chosen, pitchFallback };
     }
 
     function speakText(text) {
@@ -922,11 +949,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const langCode = getCurrentLang();
+      const gender = document.getElementById('voiceGenderSelect')?.value || 'female';
       u.lang = LOCALE_MAP[langCode] || 'en-US';
-      const best = pickBestVoice(langCode);
-      if (best) u.voice = best;
+      const picked = pickBestVoice(langCode, gender);
+      if (picked.voice) u.voice = picked.voice;
       u.rate = 1.02;
-      u.pitch = 1.0;
+      u.pitch = picked.pitchFallback;
       window.speechSynthesis.speak(u);
     }
 
@@ -998,10 +1026,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     });
 
     function startTypedSession() {
-      elapsedSec = 0;
-      hesitationsCount = 0;
-      freezeTimestamps = [];
-      document.getElementById('freezeCountEl').textContent = '0';
+      if (!hasStartedRun) {
+        elapsedSec = 0;
+        hesitationsCount = 0;
+        freezeTimestamps = [];
+        hasStartedRun = true;
+      }
       startTimers();
       expBox.focus();
     }
@@ -1020,12 +1050,19 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         return;
       }
 
-      elapsedSec = 0;
-      hesitationsCount = 0;
-      freezeTimestamps = [];
-      audioChunks = [];
-      recordedAudioUrl = '';
-      document.getElementById('freezeCountEl').textContent = '0';
+      // Anti-cheat fairness: don't wipe timer/freezes on resume; count long manual pause in exam mode!
+      if (!hasStartedRun) {
+        elapsedSec = 0;
+        hesitationsCount = 0;
+        freezeTimestamps = [];
+        audioChunks = [];
+        recordedAudioUrl = '';
+        hasStartedRun = true;
+        document.getElementById('freezeCountEl').textContent = '0';
+      } else if (manualPausedAt && (Date.now() - manualPausedAt > 5000)) {
+        registerFreeze();
+      }
+      manualPausedAt = 0;
       committedTranscript = expBox.value.trim();
 
       if (window.MediaRecorder) {
@@ -1082,6 +1119,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
 
     function stopVoiceRecording() {
+      if (isSessionActive) manualPausedAt = Date.now();
       stopTimers();
       if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
       if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (e) {} }
@@ -1222,10 +1260,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         document.getElementById('topicInput').value = 'Photosynthesis';
         expBox.value = 'Photosynthesis happens inside plant chloroplasts. Using sunlight, plants absorb water and carbon dioxide to produce glucose sugar and release oxygen.';
       }
+      await enterZenStudio(true);
       elapsedSec = 38;
       hesitationsCount = 1;
       freezeTimestamps = [19];
-      await enterZenStudio(true);
+      hasStartedRun = true;
       checkKeywordUnlocks(expBox.value);
       updateTimerDisplay();
       document.getElementById('freezeCountEl').textContent = '1';
@@ -1360,36 +1399,76 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       speakText(document.getElementById('diagFollowup').textContent);
     }
 
+    // Round 2: Strict 45s Defense with live Mic + Auto-Lock at 0s
     let defTimer = null;
     let defRec = null;
+    let defActiveMic = false;
     function openDefenseBox() {
-      document.getElementById('defenseBox').classList.remove('hidden');
-      let left = 20;
-      document.getElementById('defenseTimerEl').textContent = '20s';
+      const box = document.getElementById('defenseBox');
+      const input = document.getElementById('defenseInput');
+      input.readOnly = false;
+      input.value = '';
+      box.classList.remove('hidden');
+      let left = 45;
+      document.getElementById('defenseTimerEl').textContent = '45s';
       clearInterval(defTimer);
       defTimer = setInterval(() => {
         left--;
-        document.getElementById('defenseTimerEl').textContent = `${Math.max(0, left)}s`;
-        if (left <= 0) clearInterval(defTimer);
+        if (left <= 0) {
+          clearInterval(defTimer);
+          stopDefenseMic();
+          input.readOnly = true;
+          document.getElementById('defenseTimerEl').textContent = '0s (Locked)';
+        } else {
+          document.getElementById('defenseTimerEl').textContent = `${left}s`;
+        }
       }, 1000);
+    }
+
+    function stopDefenseMic() {
+      defActiveMic = false;
+      if (defRec) { try { defRec.stop(); } catch (e) {} defRec = null; }
+      const btn = document.getElementById('btnDefMic');
+      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] font-bold transition';
+      document.getElementById('defMicLabel').textContent = dict().st_speak_def || 'Speak Defense';
     }
 
     function toggleDefenseMic() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return;
-      if (defRec) { try { defRec.stop(); } catch (e) {} defRec = null; return; }
+      if (defActiveMic) {
+        stopDefenseMic();
+        return;
+      }
+      const input = document.getElementById('defenseInput');
+      if (input.readOnly) return;
+
       defRec = new SpeechRec();
       defRec.lang = LOCALE_MAP[getCurrentLang()] || 'en-US';
+      defRec.continuous = true;
+      defRec.interimResults = true;
+      let baseText = input.value.trim();
       defRec.onresult = e => {
-        document.getElementById('defenseInput').value = e.results[0][0].transcript;
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) baseText += (baseText ? ' ' : '') + e.results[i][0].transcript.trim();
+          else interim += e.results[i][0].transcript;
+        }
+        input.value = baseText + (interim ? ' ' + interim : '');
       };
+      defRec.onend = () => { if (defActiveMic) { try { defRec.start(); } catch (e) {} } };
+      defActiveMic = true;
+      const btn = document.getElementById('btnDefMic');
+      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-600 font-bold animate-pulse transition';
+      document.getElementById('defMicLabel').textContent = '● Listening...';
       defRec.start();
     }
 
     async function submitDefense() {
       clearInterval(defTimer);
-      if (defRec) { try { defRec.stop(); } catch (e) {} defRec = null; }
-      const answer = document.getElementById('defenseInput').value.trim();
+      stopDefenseMic();
+      const input = document.getElementById('defenseInput');
+      const answer = input.value.trim();
       if (!answer) return;
 
       const btn = document.getElementById('btnSubmitDefense');
@@ -1412,6 +1491,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           document.getElementById('diagScore').textContent = `${data.new_score}%`;
           document.getElementById('scoreRingCircle').style.strokeDashoffset = 264 - (264 * (data.new_score / 100));
           document.getElementById('defenseResultText').textContent = `+${data.bonus_points}% • ${data.feedback}`;
+          input.readOnly = true;
           btn.classList.add('hidden');
         }
       } catch (e) {}
@@ -1448,10 +1528,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('diagnosisSection').classList.add('hidden');
       document.getElementById('setupCard').classList.remove('hidden');
       document.getElementById('defenseBox').classList.add('hidden');
+      document.getElementById('defenseInput').readOnly = false;
       document.getElementById('btnSubmitDefense').classList.remove('hidden');
       document.getElementById('defenseResultText').textContent = '';
       document.getElementById('stressSavedMsg').textContent = '';
       expBox.value = '';
+      hasStartedRun = false;
       elapsedSec = 0;
       hesitationsCount = 0;
       panicResetsUsed = 0;
