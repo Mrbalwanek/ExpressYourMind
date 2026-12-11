@@ -34,8 +34,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=6" defer></script>
-  <script src="assets/js/languages.js?v=6" defer></script>
+  <script src="assets/js/theme.js?v=7" defer></script>
+  <script src="assets/js/languages.js?v=7" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -82,7 +82,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-7 space-y-6">
 
-    <!-- Step 1: Clean Pre-Session Setup (collapses into Zen Focus Mode!) -->
+    <!-- Step 1: Pre-Session Setup -->
     <section id="setupCard" class="space-y-5">
       <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-languages="st_title">Practice Studio</h1>
@@ -130,27 +130,27 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </details>
 
-        <!-- Practice Style + Input + Pressure -->
-        <div class="grid sm:grid-cols-3 gap-3">
+        <!-- 4 Clean Selectors: Style | Input | Pressure | Detail Depth -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setStyleMode('feynman')" id="styleBtnFeynman"
-                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_style_feynman">
-              Monologue (Feynman)
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_style_feynman">
+              Monologue
             </button>
             <button type="button" onclick="setStyleMode('qa')" id="styleBtnQa"
-                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_style_qa">
-              AI Interview (Q&A)
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_style_qa">
+              AI Interview
             </button>
           </div>
 
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setInputMode('voice')" id="modeBtnVoice"
-                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition">
+                    class="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition">
               <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
               <span data-languages="st_mode_voice">Voice Mic</span>
             </button>
             <button type="button" onclick="setInputMode('typed')" id="modeBtnTyped"
-                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition">
+                    class="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition">
               <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
               <span data-languages="st_mode_typed">Typed Mode</span>
             </button>
@@ -158,17 +158,28 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
           <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setPressureMode('chill')" id="pressBtnChill"
-                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_pressure_chill">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_pressure_chill">
               Chill Study
             </button>
             <button type="button" onclick="setPressureMode('exam')" id="pressBtnExam"
-                    class="flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_pressure_exam">
-              Exam Pressure (60s)
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_pressure_exam">
+              Exam (60s)
+            </button>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+            <button type="button" onclick="setDepthMode('overview')" id="depthBtnOverview"
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_depth_overview">
+              Overview
+            </button>
+            <button type="button" onclick="setDepthMode('detailed')" id="depthBtnDetailed"
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_depth_detailed">
+              Detailed
             </button>
           </div>
         </div>
 
-        <!-- Subtle Wellbeing Check-in + Ambience + Launch -->
+        <!-- Wellbeing Check-in + Ambience + Launch -->
         <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EFECE4] dark:border-[#232624]">
           <div class="flex flex-wrap items-center gap-5">
             <div class="flex items-center gap-2">
@@ -189,7 +200,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
                       class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] outline-none">
                 <option value="none" data-languages="st_amb_none">Silence</option>
                 <option value="rain" data-languages="st_amb_rain">Soft Rain</option>
-                <option value="clock" data-languages="st_amb_clock">Quiet Clock</option>
+                <option value="clock" data-languages="st_amb_clock">Mechanical Clock</option>
               </select>
             </div>
           </div>
@@ -211,10 +222,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       </div>
     </section>
 
-    <!-- Step 2: ZEN FOCUS STUDIO (Living Constellation + AI Study Partner) -->
+    <!-- Step 2: ZEN FOCUS STUDIO -->
     <section id="zenWorkspace" class="hidden space-y-5">
 
-      <!-- Compact Zen Top Bar -->
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1">
@@ -229,10 +239,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         <div class="flex flex-wrap items-center gap-3">
           <div class="font-mono text-xl font-bold" id="timerDisplay">00:00</div>
           <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            Unlocked: <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
+            <span data-languages="st_unlocked_lbl">Unlocked:</span> <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
           </span>
           <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            Freezes: <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
+            <span data-languages="st_freezes_lbl">Freezes:</span> <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
           </span>
           <button type="button" onclick="openPanicReset()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
@@ -249,44 +259,40 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <span id="freezeAlertText" data-languages="st_freeze_alert">Freeze detected — take a calm breath or ask your Partner for a nudge.</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="askPartnerQuestion()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-amber-300 dark:border-amber-700">Ask Partner</button>
-          <button type="button" onclick="openPanicReset()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white">15s Reset</button>
+          <button type="button" onclick="askPartnerQuestion()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-amber-300 dark:border-amber-700" data-languages="st_ask_partner_btn">Ask Partner</button>
+          <button type="button" onclick="openPanicReset()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white" data-languages="st_reset_short">15s Reset</button>
         </div>
       </div>
 
-      <!-- Main Split: Living Constellation (7 cols) + AI Study Partner (5 cols) -->
       <div class="grid lg:grid-cols-12 gap-5">
 
-        <!-- LEFT: Living Knowledge Constellation + Voice Controls -->
+        <!-- LEFT: Living Constellation -->
         <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
 
-          <!-- Constellation Map -->
-          <div class="relative w-full h-[330px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden">
-            <!-- Status Pill -->
+          <div class="relative w-full h-[340px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden">
             <div class="absolute top-3 left-3.5 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#151816]/90 border border-[#E5E1D8] dark:border-[#2A2E2B] text-[11px] font-mono font-semibold">
               <span id="flowDot" class="w-2 h-2 rounded-full bg-[#8A8E8A]"></span>
               <span id="flowStatusText">Ready</span>
             </div>
 
-            <!-- Live mini audio bar visualizer at bottom of constellation -->
+            <!-- Async Constellation Loader (spins cleanly while AI prepares nodes!) -->
+            <div id="constellationLoader" class="hidden absolute inset-0 z-30 bg-[#FAF9F6]/80 dark:bg-[#0A0C0B]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+              <div class="w-9 h-9 rounded-full border-4 border-[#DCD7CD] dark:border-[#2A2E2B] border-t-[#15803D] dark:border-t-emerald-400 animate-spin"></div>
+              <span class="text-xs font-mono font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_preparing">Mapping key concepts...</span>
+            </div>
+
             <canvas id="waveCanvas" class="absolute bottom-0 left-0 w-full h-14 pointer-events-none opacity-80"></canvas>
 
-            <!-- SVG Connector Lines -->
-            <svg id="constellationSvg" viewBox="0 0 600 330" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
-              <!-- Lines drawn dynamically in JS -->
-            </svg>
+            <svg id="constellationSvg" viewBox="0 0 600 340" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
 
-            <!-- Center Topic Hub -->
             <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
-                 class="absolute z-10 px-5 py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-sm shadow-lg text-center max-w-[190px] truncate transition-transform duration-75">
+                 class="absolute z-20 px-5 py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-sm shadow-lg text-center max-w-[200px] truncate transition-transform duration-75">
               Topic
             </div>
 
-            <!-- 5 Orbiting Mystery Concept Nodes -->
-            <div id="constellationNodes" class="absolute inset-0 z-10 pointer-events-none"></div>
+            <div id="constellationNodes" class="absolute inset-0 z-20 pointer-events-none"></div>
           </div>
 
-          <!-- Voice / Typed Controls -->
           <div id="voicePanel" class="flex flex-wrap items-center justify-center gap-3">
             <button type="button" id="btnRecordToggle" onclick="toggleVoiceRecording()"
                     class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
@@ -304,31 +310,36 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </div>
 
-        <!-- RIGHT: AI Study Partner Conversation + Live Transcript -->
+        <!-- RIGHT: AI Study Partner -->
         <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-3 flex-1 flex flex-col">
-            <div class="flex items-center justify-between border-b border-[#EFECE4] dark:border-[#232624] pb-3">
+            <div class="flex items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
               <div class="flex items-center gap-2 font-bold text-sm">
                 <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
                   <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                 </span>
                 <span data-languages="st_partner_title">AI Study Partner</span>
               </div>
-              <button type="button" onclick="askPartnerQuestion()" id="btnAskPartner"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold hover:border-[#161816] dark:hover:border-white transition">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
-                <span data-languages="st_ask_partner">Ask Next / Guide Me</span>
-              </button>
-            </div>
-
-            <!-- Partner Chat Bubbles -->
-            <div id="partnerFeed" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-xs">
-              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]">
-                Click <strong>Start Speaking</strong> (or <strong>Ask Next</strong>) and explain in your own words — watch the mystery nodes light up!
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="togglePartnerMute()" id="btnVoiceToggle" title="Mute/Unmute AI voice"
+                        class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] flex items-center justify-center text-[#15803D] dark:text-emerald-400 transition">
+                  <i id="iconVoiceOn" data-lucide="volume-2" class="w-4 h-4"></i>
+                  <i id="iconVoiceOff" data-lucide="volume-x" class="w-4 h-4 hidden text-[#8A8E8A]"></i>
+                </button>
+                <button type="button" onclick="askPartnerQuestion()" id="btnAskPartner"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold hover:border-[#161816] dark:hover:border-white transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
+                  <span data-languages="st_ask_partner">Ask Next / Guide Me</span>
+                </button>
               </div>
             </div>
 
-            <!-- Live Transcript / Typed Input -->
+            <div id="partnerFeed" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-xs">
+              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]" data-languages="st_partner_welcome">
+                Press Start Speaking (or Ask Next) and explain in your own words — watch the hidden nodes unlock!
+              </div>
+            </div>
+
             <div class="flex-1 flex flex-col pt-1">
               <label class="block text-[11px] font-semibold text-[#5C605C] dark:text-[#9CA39D] mb-1.5" data-languages="st_transcript_label">
                 Live explanation (editable before diagnosis):
@@ -358,11 +369,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       <p class="text-sm font-semibold" data-languages="st_analyzing">Analyzing clarity, pauses & blind spots...</p>
     </section>
 
-    <!-- Step 3: CLEAN, MODERN DIAGNOSIS REPORT -->
+    <!-- Step 3: DIAGNOSIS REPORT -->
     <section id="diagnosisSection" class="hidden space-y-5">
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 space-y-6">
 
-        <!-- Sleek Header with SVG Score Ring (No clunky boxes!) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#EFECE4] dark:border-[#232624] pb-6">
           <div class="space-y-2 max-w-2xl">
             <div class="flex items-center gap-2.5">
@@ -373,7 +383,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <p id="diagSummary" class="text-sm text-[#5C605C] dark:text-[#A3AAA4] leading-relaxed"></p>
           </div>
 
-          <!-- Circular SVG Ring -->
           <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
             <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-[#EFECE4] dark:text-[#232624]" />
@@ -386,13 +395,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </div>
 
-        <!-- Previous Attempt Comparison (shown if repeated topic!) -->
         <div id="compareCard" class="hidden rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold text-[#15803D] dark:text-emerald-400" data-languages="st_compare_title">Progress vs. Last Attempt</span>
           <span id="compareText" class="font-mono font-semibold"></span>
         </div>
 
-        <!-- Audio Replay & Silence Timeline (shown if mic was recorded) -->
         <div id="replayCard" class="hidden rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold flex items-center gap-2">
@@ -404,7 +411,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <audio id="replayAudio" controls class="w-full h-9"></audio>
         </div>
 
-        <!-- 3 Diagnosis Columns -->
         <div class="grid md:grid-cols-3 gap-4">
           <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#15803D] dark:text-emerald-400 flex items-center gap-1.5">
@@ -428,13 +434,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </div>
 
-        <!-- Jargon Check (if detected) -->
         <div id="jargonCard" class="hidden rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 space-y-1">
           <div class="text-[11px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300" data-languages="st_jargon_title">Plain-English Check</div>
           <p id="jargonText" class="text-xs leading-relaxed"></p>
         </div>
 
-        <!-- Round 2: Follow-up Question + 20s Voice/Text Defense -->
         <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -459,11 +463,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <div class="flex items-center justify-between text-xs font-mono">
               <button type="button" onclick="toggleDefenseMic()" id="btnDefMic"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-[#DCD7CD] dark:border-[#2F3531] font-bold">
-                <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D]"></i> <span>Speak Defense</span>
+                <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D]"></i>
+                <span data-languages="st_speak_def">Speak Defense</span>
               </button>
               <span id="defenseTimerEl" class="font-bold text-amber-600 dark:text-amber-400">20s</span>
             </div>
-            <textarea id="defenseInput" rows="2" placeholder="Answer the follow-up question in 1-2 sentences..."
+            <textarea id="defenseInput" rows="2" data-languages-ph="st_def_ph" placeholder="Answer the follow-up question in 1-2 sentences..."
                       class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs outline-none"></textarea>
             <div class="flex items-center justify-between gap-2">
               <span id="defenseResultText" class="text-xs font-medium text-[#15803D] dark:text-emerald-400"></span>
@@ -475,7 +480,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </div>
 
-        <!-- Ideal 60s Model Answer -->
         <details class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
           <summary class="cursor-pointer px-4 py-3 text-xs font-bold flex items-center justify-between">
             <span class="inline-flex items-center gap-2">
@@ -489,7 +493,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </details>
 
-        <!-- Post-Session Wellbeing Stress Check -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE4] dark:border-[#232624]">
           <div class="flex items-center gap-2.5">
             <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_stress_after">How stressed do you feel now?</span>
@@ -528,15 +531,15 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
   <!-- Fullscreen 15s Panic Reset -->
   <div id="panicModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/90 backdrop-blur-md flex items-center justify-center p-6">
     <div class="max-w-md w-full rounded-3xl bg-[#151816] border border-[#2A2E2B] p-8 text-center text-[#F3F4F2] space-y-6 shadow-2xl">
-      <div class="text-xs font-mono uppercase tracking-widest text-emerald-400">Panic Reset • 4-4-4 Breathing</div>
+      <div class="text-xs font-mono uppercase tracking-widest text-emerald-400" data-languages="st_panic_title">Panic Reset • 4-4-4 Breathing</div>
       <div class="w-36 h-36 mx-auto rounded-full bg-emerald-500/10 border-2 border-emerald-400 flex flex-col items-center justify-center calm-circle">
         <span id="panicPhaseText" class="text-lg font-bold text-white">Inhale</span>
         <span id="panicTimerText" class="font-mono text-xs text-emerald-300 mt-1">15s</span>
       </div>
-      <p class="text-xs text-[#A3AAA4] leading-relaxed">
+      <p class="text-xs text-[#A3AAA4] leading-relaxed" data-languages="st_panic_desc">
         You do not need to remember everything at once. Breathe gently and continue with one simple idea.
       </p>
-      <button type="button" onclick="closePanicReset()"
+      <button type="button" onclick="closePanicReset()" data-languages="st_panic_ready"
               class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0D0F0E] font-bold text-sm transition">
         I'm Ready — Continue
       </button>
@@ -549,20 +552,22 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     const GAP_ID = <?= $gapId ?>;
     const LOCALE_MAP = { en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' };
     const NODE_POS = [
-      { xPct: 20, yPct: 20, svgX: 120, svgY: 66 },
-      { xPct: 80, yPct: 20, svgX: 480, svgY: 66 },
-      { xPct: 17, yPct: 70, svgX: 102, svgY: 231 },
-      { xPct: 50, yPct: 84, svgX: 300, svgY: 277 },
-      { xPct: 83, yPct: 70, svgX: 498, svgY: 231 }
+      { xPct: 20, yPct: 19, svgX: 120, svgY: 65 },
+      { xPct: 80, yPct: 19, svgX: 480, svgY: 65 },
+      { xPct: 18, yPct: 70, svgX: 108, svgY: 238 },
+      { xPct: 50, yPct: 85, svgX: 300, svgY: 289 },
+      { xPct: 82, yPct: 70, svgX: 492, svgY: 238 }
     ];
 
     let styleMode = 'feynman';
     let inputMode = 'voice';
     let pressureMode = 'chill';
+    let depthMode = 'overview';
     let stressBefore = 3;
     let imageBase64 = '';
     let concepts = [];
     let unlockedIds = new Set();
+    let partnerVoiceEnabled = true;
 
     let isSessionActive = false;
     let isPaused = false;
@@ -590,12 +595,25 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let committedTranscript = '';
     let smoothVol = 0;
 
-    // Ambience Audio
     let ambientCtx = null;
     let ambientNode = null;
     let clockInterval = null;
+    let tickStep = 0;
+
+    // Load best voices early
+    let availableVoices = [];
+    if (window.speechSynthesis) {
+      availableVoices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        availableVoices = window.speechSynthesis.getVoices();
+      };
+    }
 
     const expBox = document.getElementById('explanationInput');
+
+    function dict() {
+      return (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[getCurrentLang()]) || TRANSLATIONS.en;
+    }
 
     function pickTopic(t) { document.getElementById('topicInput').value = t; }
 
@@ -612,8 +630,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function setStyleMode(m) {
       styleMode = m;
       const isF = m === 'feynman';
-      document.getElementById('styleBtnFeynman').className = isF ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('styleBtnQa').className = !isF ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('styleBtnFeynman').className = isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('styleBtnQa').className = !isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
     }
 
     function setInputMode(m) {
@@ -621,24 +639,60 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       const isV = m === 'voice';
       document.getElementById('voicePanel').classList.toggle('hidden', !isV);
       document.getElementById('typedControls').classList.toggle('hidden', isV);
-      document.getElementById('modeBtnVoice').className = isV ? 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('modeBtnTyped').className = !isV ? 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('modeBtnVoice').className = isV ? 'flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('modeBtnTyped').className = !isV ? 'flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
     }
 
     function setPressureMode(m) {
       pressureMode = m;
       const isC = m === 'chill';
-      document.getElementById('pressBtnChill').className = isC ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('pressBtnExam').className = !isC ? 'flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('pressBtnChill').className = isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('pressBtnExam').className = !isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
       updateTimerDisplay();
     }
 
-    // Procedural Exam Ambience (Zero MP3 files!)
+    function setDepthMode(d) {
+      depthMode = d;
+      const isO = d === 'overview';
+      document.getElementById('depthBtnOverview').className = isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('depthBtnDetailed').className = !isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+    }
+
+    function togglePartnerMute() {
+      partnerVoiceEnabled = !partnerVoiceEnabled;
+      document.getElementById('iconVoiceOn').classList.toggle('hidden', !partnerVoiceEnabled);
+      document.getElementById('iconVoiceOff').classList.toggle('hidden', partnerVoiceEnabled);
+      if (!partnerVoiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
     function stopAmbience() {
       clearInterval(clockInterval);
       clockInterval = null;
       if (ambientNode) { try { ambientNode.stop(); } catch (e) {} ambientNode = null; }
       if (ambientCtx) { try { ambientCtx.close(); } catch (e) {} ambientCtx = null; }
+    }
+
+    function playMechanicalTick() {
+      if (!ambientCtx) return;
+      tickStep++;
+      const dur = Math.floor(ambientCtx.sampleRate * 0.012);
+      const buf = ambientCtx.createBuffer(1, dur, ambientCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < dur; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (dur * 0.22));
+      }
+      const src = ambientCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = ambientCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = (tickStep % 2 === 0) ? 2400 : 1850;
+      filter.Q.value = 3.2;
+      const gain = ambientCtx.createGain();
+      gain.gain.value = 0.25;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ambientCtx.destination);
+      src.start();
     }
 
     function updateAmbience() {
@@ -670,18 +724,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         src.start();
         ambientNode = src;
       } else if (mode === 'clock') {
-        clockInterval = setInterval(() => {
-          if (!ambientCtx) return;
-          const osc = ambientCtx.createOscillator();
-          const gain = ambientCtx.createGain();
-          osc.frequency.value = 780;
-          gain.gain.setValueAtTime(0.02, ambientCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ambientCtx.currentTime + 0.025);
-          osc.connect(gain);
-          gain.connect(ambientCtx.destination);
-          osc.start();
-          osc.stop(ambientCtx.currentTime + 0.03);
-        }, 1000);
+        playMechanicalTick();
+        clockInterval = setInterval(playMechanicalTick, 1000);
       }
     }
 
@@ -693,7 +737,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         osc.type = 'sine';
         osc.frequency.setValueAtTime(660, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -702,6 +746,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       } catch (e) {}
     }
 
+    // Instant entry into Zen Studio + async background concept loading
     async function enterZenStudio(isSample = false) {
       const topic = document.getElementById('topicInput').value.trim();
       const notes = document.getElementById('notesInput').value.trim();
@@ -713,15 +758,27 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         return;
       }
 
-      const btn = document.getElementById('btnEnterStudio');
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
+      concepts = [];
+      unlockedIds = new Set();
+      document.getElementById('zenTopicTitle').textContent = topic;
+      document.getElementById('centerHub').textContent = topic;
+      document.getElementById('zenStyleBadge').textContent =
+        (styleMode === 'qa' ? 'Q&A' : 'FEYNMAN') + ' • ' + (depthMode === 'detailed' ? 'DETAILED' : 'OVERVIEW');
+
+      document.getElementById('setupCard').classList.add('hidden');
+      document.getElementById('zenWorkspace').classList.remove('hidden');
+      document.getElementById('constellationLoader').classList.remove('hidden');
+      if (typeof applyTranslations === 'function') applyTranslations();
+
+      renderConstellation();
+      resizeWaveCanvas();
+      renderWaveLoop();
 
       try {
         const res = await fetch('api/prepare.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, notes, language: getCurrentLang() })
+          body: JSON.stringify({ topic, notes, language: getCurrentLang(), depth: depthMode })
         });
         const data = await res.json();
         concepts = (data.ok && Array.isArray(data.concepts)) ? data.concepts : [];
@@ -729,20 +786,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         concepts = [];
       }
 
-      btn.disabled = false;
-      btn.classList.remove('opacity-60');
-
-      unlockedIds = new Set();
-      document.getElementById('zenTopicTitle').textContent = topic;
-      document.getElementById('centerHub').textContent = topic;
-      document.getElementById('zenStyleBadge').textContent = styleMode === 'qa' ? 'Q&A INTERVIEW' : 'FEYNMAN FLOW';
-
-      document.getElementById('setupCard').classList.add('hidden');
-      document.getElementById('zenWorkspace').classList.remove('hidden');
-
+      document.getElementById('constellationLoader').classList.add('hidden');
       renderConstellation();
-      resizeWaveCanvas();
-      renderWaveLoop();
 
       if (styleMode === 'qa' && !isSample) {
         askPartnerQuestion(true);
@@ -752,6 +797,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function exitZenStudio() {
       stopVoiceRecording();
       stopTimers();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       document.getElementById('zenWorkspace').classList.add('hidden');
       document.getElementById('setupCard').classList.remove('hidden');
     }
@@ -763,30 +809,30 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       container.innerHTML = '';
 
       const isDark = document.documentElement.classList.contains('dark');
+      const conceptWord = dict().st_concept_lbl || 'Concept';
+
       concepts.slice(0, 5).forEach((c, idx) => {
         const pos = NODE_POS[idx];
         const unlocked = unlockedIds.has(c.id);
 
-        // Curved SVG connector from center (300, 152) to node
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         const midX = (300 + pos.svgX) / 2;
-        const midY = (152 + pos.svgY) / 2 - 18;
-        path.setAttribute('d', `M 300 152 Q ${midX} ${midY} ${pos.svgX} ${pos.svgY}`);
+        const midY = (156 + pos.svgY) / 2 - 16;
+        path.setAttribute('d', `M 300 156 Q ${midX} ${midY} ${pos.svgX} ${pos.svgY}`);
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', unlocked ? (isDark ? '#34D399' : '#15803D') : (isDark ? '#2A2E2B' : '#DCD7CD'));
         path.setAttribute('stroke-width', unlocked ? '2.5' : '1.5');
         if (unlocked) path.setAttribute('class', 'svg-flow');
         svg.appendChild(path);
 
-        // Satellite Node Card
         const card = document.createElement('div');
         card.style.left = pos.xPct + '%';
         card.style.top = pos.yPct + '%';
         card.style.transform = 'translate(-50%, -50%)';
         card.className = unlocked
-          ? 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-xs font-bold shadow-md text-center max-w-[165px] node-unlocked'
-          : 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#151816]/90 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-xs font-mono font-bold text-center shadow-sm';
-        card.textContent = unlocked ? '✓ ' + c.label : `🔒 Concept #${idx + 1}`;
+          ? 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-xs font-bold shadow-md text-center whitespace-nowrap max-w-[190px] truncate node-unlocked'
+          : 'absolute pointer-events-auto px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#151816]/95 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-xs font-mono font-bold text-center whitespace-nowrap shadow-sm';
+        card.textContent = unlocked ? '✓ ' + c.label : `🔒 ${conceptWord} #${idx + 1}`;
         container.appendChild(card);
       });
 
@@ -801,8 +847,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       concepts.forEach(c => {
         if (unlockedIds.has(c.id)) return;
         const kws = Array.isArray(c.keywords) ? c.keywords : [];
-        const matched = kws.some(k => k && lower.includes(String(k).toLowerCase()));
-        if (matched) {
+        if (kws.some(k => k && lower.includes(String(k).toLowerCase()))) {
           unlockedIds.add(c.id);
           changed = true;
           playSoftChime();
@@ -815,6 +860,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     async function askPartnerQuestion(speakAloud = true) {
       const btn = document.getElementById('btnAskPartner');
       btn.disabled = true;
+      const feed = document.getElementById('partnerFeed');
+      const loadingBubble = document.createElement('div');
+      loadingBubble.className = 'p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] text-[#6B706B] italic flex items-center gap-2';
+      loadingBubble.innerHTML = '<span class="w-3 h-3 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin"></span> ...';
+      feed.appendChild(loadingBubble);
+      feed.scrollTop = feed.scrollHeight;
+
       const topic = document.getElementById('topicInput').value.trim();
       const lockedLabels = concepts.filter(c => !unlockedIds.has(c.id)).map(c => c.label);
 
@@ -826,28 +878,55 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             topic,
             transcript: expBox.value.trim(),
             locked_labels: lockedLabels,
-            language: getCurrentLang()
+            language: getCurrentLang(),
+            depth: depthMode
           })
         });
         const data = await res.json();
+        loadingBubble.remove();
         if (data.ok && data.reply) {
-          const feed = document.getElementById('partnerFeed');
           const bubble = document.createElement('div');
           bubble.className = 'p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]';
           bubble.textContent = data.reply;
           feed.appendChild(bubble);
           feed.scrollTop = feed.scrollHeight;
-          if (speakAloud) speakText(data.reply);
+          if (speakAloud && partnerVoiceEnabled) speakText(data.reply);
         }
-      } catch (e) {}
+      } catch (e) {
+        loadingBubble.remove();
+      }
       btn.disabled = false;
+    }
+
+    // Smart natural-voice selector (prioritizes Natural / Online / Google over robotic SAPI!)
+    function pickBestVoice(langCode) {
+      const voices = availableVoices.length ? availableVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+      const prefix = langCode.toLowerCase();
+      const matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      if (!matching.length) return null;
+
+      return matching.sort((a, b) => {
+        const score = v => {
+          let s = 0;
+          if (/natural|online/i.test(v.name)) s += 100;
+          if (/google/i.test(v.name)) s += 60;
+          if (!v.localService) s += 30;
+          return s;
+        };
+        return score(b) - score(a);
+      })[0];
     }
 
     function speakText(text) {
       if (!text || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = LOCALE_MAP[getCurrentLang()] || 'en-US';
+      const langCode = getCurrentLang();
+      u.lang = LOCALE_MAP[langCode] || 'en-US';
+      const best = pickBestVoice(langCode);
+      if (best) u.voice = best;
+      u.rate = 1.02;
+      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
     }
 
@@ -870,9 +949,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         if (isPaused) return;
         elapsedSec++;
         updateTimerDisplay();
-        if (pressureMode === 'exam' && elapsedSec >= 60) {
-          stopVoiceRecording();
-        }
+        if (pressureMode === 'exam' && elapsedSec >= 60) stopVoiceRecording();
       }, 1000);
 
       monitorInterval = setInterval(() => {
@@ -915,7 +992,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         lastBackspaceAt = now;
         if (backspaceBurst >= 8 && !freezeTriggeredForPause) {
           freezeTriggeredForPause = true;
-          registerFreeze("Lots of erasing — just get your key thoughts down!");
+          registerFreeze(dict().st_freeze_alert);
         }
       }
     });
@@ -1000,8 +1077,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       const btn = document.getElementById('btnRecordToggle');
       btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm';
-      const dict = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.en;
-      document.getElementById('btnRecordLabel').textContent = dict.st_stop_voice;
+      document.getElementById('btnRecordLabel').textContent = dict().st_stop_voice;
       startTimers();
     }
 
@@ -1017,8 +1093,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       const btn = document.getElementById('btnRecordToggle');
       btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm';
-      const dict = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.en;
-      document.getElementById('btnRecordLabel').textContent = dict.st_start_voice;
+      document.getElementById('btnRecordLabel').textContent = dict().st_start_voice;
     }
 
     function resizeWaveCanvas() {
@@ -1063,18 +1138,19 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       const dot = document.getElementById('flowDot');
       const statusTxt = document.getElementById('flowStatusText');
+      const d = dict();
       if (!isSessionActive) {
         dot.className = 'w-2 h-2 rounded-full bg-[#8A8E8A]';
-        statusTxt.textContent = 'Ready';
+        statusTxt.textContent = d.st_ready || 'Ready';
       } else if (isPaused) {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        statusTxt.textContent = 'Paused';
+        statusTxt.textContent = d.st_paused || 'Paused';
       } else if (Date.now() - lastActivityAt > 7000) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
-        statusTxt.textContent = 'Freeze detected';
+        statusTxt.textContent = d.st_freeze_dot || 'Freeze detected';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        statusTxt.textContent = 'Listening live';
+        statusTxt.textContent = d.st_listening || 'Listening live';
       }
 
       const barW = w / bars;
@@ -1094,7 +1170,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       panicResetsUsed++;
       document.getElementById('panicModal').classList.remove('hidden');
       let left = 15;
-      const phases = (TRANSLATIONS[getCurrentLang()] && TRANSLATIONS[getCurrentLang()].breath_phases) || ['Inhale', 'Hold', 'Exhale'];
+      const phases = dict().breath_phases || ['Inhale', 'Hold', 'Exhale'];
       document.getElementById('panicTimerText').textContent = `${left}s`;
       document.getElementById('panicPhaseText').textContent = phases[0];
 
@@ -1159,6 +1235,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       if (isSessionActive && mediaStream) stopVoiceRecording();
       stopTimers();
       stopAmbience();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
 
       const topic = document.getElementById('topicInput').value.trim();
       const transcript = expBox.value.trim();
@@ -1185,6 +1262,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             image_base64: imageBase64,
             mode: inputMode,
             pressure_mode: pressureMode,
+            depth: depthMode,
             language: getCurrentLang(),
             transcript,
             duration_sec: Math.max(10, elapsedSec),
@@ -1219,25 +1297,22 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('diagFollowup').textContent = d.followup_question || '';
       document.getElementById('diagModelAnswer').textContent = d.model_answer || '';
 
-      // Animate SVG score ring
       const offset = 264 - (264 * (d.score / 100));
       setTimeout(() => {
         document.getElementById('scoreRingCircle').style.strokeDashoffset = offset;
       }, 80);
 
-      // Compare with previous attempt
       const compCard = document.getElementById('compareCard');
       if (prev && typeof prev.score !== 'undefined') {
         const diff = d.score - Number(prev.score);
         const fDiff = hesitationsCount - Number(prev.hesitations_count);
         document.getElementById('compareText').textContent =
-          `${prev.score}% → ${d.score}% (${diff >= 0 ? '+' + diff : diff}%) • Freezes: ${prev.hesitations_count} → ${hesitationsCount} (${fDiff <= 0 ? fDiff : '+' + fDiff})`;
+          `${prev.score}% → ${d.score}% (${diff >= 0 ? '+' + diff : diff}%) • ${dict().freezes_word || 'Freezes'}: ${prev.hesitations_count} → ${hesitationsCount} (${fDiff <= 0 ? fDiff : '+' + fDiff})`;
         compCard.classList.remove('hidden');
       } else {
         compCard.classList.add('hidden');
       }
 
-      // Replay Audio + Silence Markers
       const replayCard = document.getElementById('replayCard');
       if (recordedAudioUrl) {
         const audioEl = document.getElementById('replayAudio');
@@ -1248,7 +1323,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
-          b.textContent = `Pause #${idx + 1} (${sec}s)`;
+          b.textContent = `#${idx + 1} (${sec}s)`;
           b.onclick = () => { audioEl.currentTime = Math.max(0, sec - 2); audioEl.play(); };
           mList.appendChild(b);
         });
@@ -1257,7 +1332,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         replayCard.classList.add('hidden');
       }
 
-      // Jargon Check
       const jargonCard = document.getElementById('jargonCard');
       if (d.jargon_check && d.jargon_check.trim() !== '') {
         document.getElementById('jargonText').textContent = d.jargon_check;
@@ -1286,7 +1360,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       speakText(document.getElementById('diagFollowup').textContent);
     }
 
-    // Round 2: 20s Defense
     let defTimer = null;
     let defRec = null;
     function openDefenseBox() {
@@ -1337,8 +1410,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         const data = await res.json();
         if (data.ok) {
           document.getElementById('diagScore').textContent = `${data.new_score}%`;
-          const offset = 264 - (264 * (data.new_score / 100));
-          document.getElementById('scoreRingCircle').style.strokeDashoffset = offset;
+          document.getElementById('scoreRingCircle').style.strokeDashoffset = 264 - (264 * (data.new_score / 100));
           document.getElementById('defenseResultText').textContent = `+${data.bonus_points}% • ${data.feedback}`;
           btn.classList.add('hidden');
         }
@@ -1358,7 +1430,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'stress_after', session_id: currentSessionId, stress_before: stressBefore, stress_after: val })
       });
-      document.getElementById('stressSavedMsg').textContent = 'Saved';
+      document.getElementById('stressSavedMsg').textContent = '✓';
     }
 
     function downloadOfflineCheatSheet() {
