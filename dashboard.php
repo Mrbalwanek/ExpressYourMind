@@ -150,6 +150,12 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
 
+        <a href="profile.php" title="Profile & Settings"
+           class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-languages="nav_profile">Profile</span>
+        </a>
+
         <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
