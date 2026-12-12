@@ -310,7 +310,7 @@ if (isset($apiJson['choices'][0]['message']['content'])) {
 }
 
 $aiText = trim($aiText);
-$aiText = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt = $aiText);
+$aiText = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $aiText);
 $diagnosis = json_decode($aiText, true);
 
 if (!is_array($diagnosis) || !isset($diagnosis['score'])) {
@@ -333,13 +333,13 @@ $diagnosis['stress_before'] = $stressBefore;
 $xpEarned = 20 + (int)round($score / 4) + ($gapId !== 0 && $score >= 70 ? 25 : 0);
 
 if ($isDemo) {
-    // Store Demo attempts ONLY in this visitor's private PHP session (never pollutes shared DB!)
     $sessionId = time();
     $_SESSION['demo_sessions'][] = [
         'id' => $sessionId,
         'topic' => mb_substr($topic, 0, 190),
         'mode' => $mode,
         'pressure_mode' => $pressureMode,
+        'language' => $langCode,
         'score' => $score,
         'hesitations_count' => $hesitations,
         'panic_resets_used' => $resets,
@@ -364,6 +364,18 @@ if ($isDemo) {
     }
     $_SESSION['demo_xp_bonus'] = (int)($_SESSION['demo_xp_bonus'] ?? 0) + $xpEarned;
 } else {
+    // Check last session date BEFORE inserting to accurately update daily streak
+    $dateCheck = $pdo->prepare('SELECT DATE(created_at) AS last_day, CURDATE() AS today_day, DATE_SUB(CURDATE(), INTERVAL 1 DAY) AS yest_day FROM sessions WHERE user_id = ? ORDER BY created_at DESC LIMIT 1');
+    $dateCheck->execute([$user['id']]);
+    $dRow = $dateCheck->fetch();
+
+    $streakSql = '';
+    if (!$dRow || $dRow['last_day'] < $dRow['yest_day']) {
+        $streakSql = ', streak = 1';
+    } elseif ($dRow['last_day'] === $dRow['yest_day']) {
+        $streakSql = ', streak = streak + 1';
+    }
+
     $ins = $pdo->prepare('INSERT INTO sessions (user_id, topic, mode, pressure_mode, language, transcript, score, hesitations_count, panic_resets_used, duration_sec, ai_feedback_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $ins->execute([
         $user['id'],
@@ -392,7 +404,7 @@ if ($isDemo) {
             $gapIns->execute([$user['id'], $sessionId, mb_substr($topic, 0, 190), $miss]);
         }
     }
-    $pdo->prepare('UPDATE users SET xp = xp + ? WHERE id = ?')->execute([$xpEarned, $user['id']]);
+    $pdo->prepare("UPDATE users SET xp = xp + ?{$streakSql} WHERE id = ?")->execute([$xpEarned, $user['id']]);
 }
 
 echo json_encode([
