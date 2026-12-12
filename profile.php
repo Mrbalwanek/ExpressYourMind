@@ -226,8 +226,8 @@ $badges = [
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=16" defer></script>
-  <script src="assets/js/languages.js?v=16" defer></script>
+  <script src="assets/js/theme.js?v=17" defer></script>
+  <script src="assets/js/languages.js?v=17" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
 
@@ -281,9 +281,9 @@ $badges = [
       </div>
     <?php endif; ?>
 
-    <!-- HERO PROFILE + STREAK SHOWCASE -->
+    <!-- HERO PROFILE + ALIGNED STREAK CARD -->
     <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 space-y-6">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4 sm:gap-5">
           <div class="relative shrink-0">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#1C201E] to-[#0D0F0E] dark:from-[#F6F4EF] dark:to-[#DCD7CD] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center font-extrabold text-2xl sm:text-3xl shadow-sm">
@@ -317,35 +317,27 @@ $badges = [
           </div>
         </div>
 
-        <!-- Rich 7-Day Streak Card + Export -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="px-4 py-3 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800/70 space-y-2">
-            <div class="flex items-center justify-between gap-4">
-              <div class="flex items-center gap-2">
-                <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
-                <span class="font-mono text-base font-extrabold text-orange-900 dark:text-orange-200">
-                  <?= (int)$user['streak'] ?> <span data-languages="stat_days">days</span>
-                </span>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= $practicedToday ? 'bg-emerald-500/20 text-[#15803D] dark:text-emerald-300' : 'bg-amber-500/20 text-amber-800 dark:text-amber-300' ?>"
-                    data-languages="<?= $practicedToday ? 'prof_streak_done' : 'prof_streak_todo' ?>">
-                <?= $practicedToday ? 'Practiced today' : 'Practice today!' ?>
+        <!-- Clean Flush-Right 7-Day Streak Card -->
+        <div class="shrink-0 px-4 py-3.5 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800/70 space-y-2.5">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
+              <span class="font-mono text-base font-extrabold text-orange-900 dark:text-orange-200">
+                <?= (int)$user['streak'] ?> <span data-languages="stat_days">days</span>
               </span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <?php foreach ($weekDots as $dot): ?>
-                <span class="w-6 h-6 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-orange-500 text-white shadow-sm' : ($dot['today'] ? 'border border-orange-400 text-orange-600 dark:text-orange-300' : 'bg-white/70 dark:bg-[#151816]/70 text-[#8A8E8A]') ?>">
-                  <?= $dot['label'] ?>
-                </span>
-              <?php endforeach; ?>
-            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= $practicedToday ? 'bg-emerald-500/20 text-[#15803D] dark:text-emerald-300' : 'bg-amber-500/20 text-amber-800 dark:text-amber-300' ?>"
+                  data-languages="<?= $practicedToday ? 'prof_streak_done' : 'prof_streak_todo' ?>">
+              <?= $practicedToday ? 'Practiced today' : 'Practice today!' ?>
+            </span>
           </div>
-
-          <a href="profile.php?export=1"
-             class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] hover:border-[#161816] dark:hover:border-white text-xs font-bold transition">
-            <i data-lucide="download" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
-            <span data-languages="prof_export">Export My Data (.json)</span>
-          </a>
+          <div class="flex items-center justify-between gap-1.5">
+            <?php foreach ($weekDots as $dot): ?>
+              <span class="w-7 h-7 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-orange-500 text-white shadow-sm' : ($dot['today'] ? 'border border-orange-400 text-orange-600 dark:text-orange-300' : 'bg-white/70 dark:bg-[#151816]/70 text-[#8A8E8A]') ?>">
+                <?= $dot['label'] ?>
+              </span>
+            <?php endforeach; ?>
+          </div>
         </div>
       </div>
 
@@ -439,25 +431,33 @@ $badges = [
 
     <!-- SETTINGS FORMS -->
     <div class="grid md:grid-cols-2 gap-6">
-      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-4">
-        <h2 class="text-base font-bold" data-languages="prof_info_title">Profile Details</h2>
-        <form method="POST" autocomplete="off" class="space-y-4">
-          <input type="hidden" name="action" value="update_name" />
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_name">First name</label>
-            <input type="text" name="name" value="<?= e($user['name']) ?>" required minlength="2" <?= $isDemo ? 'disabled' : '' ?>
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm outline-none disabled:opacity-50" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_email">Email address</label>
-            <input type="email" value="<?= e($user['email']) ?>" disabled
-                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0EDE5] dark:bg-[#111312] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#6B706B] outline-none" />
-          </div>
-          <button type="submit" <?= $isDemo ? 'disabled' : '' ?> data-languages="prof_save"
-                  class="w-full py-2.5 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition disabled:opacity-40">
-            Save Name
-          </button>
-        </form>
+      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <h2 class="text-base font-bold" data-languages="prof_info_title">Profile Details</h2>
+          <form method="POST" autocomplete="off" class="space-y-4">
+            <input type="hidden" name="action" value="update_name" />
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_name">First name</label>
+              <input type="text" name="name" value="<?= e($user['name']) ?>" required minlength="2" <?= $isDemo ? 'disabled' : '' ?>
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm outline-none disabled:opacity-50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] mb-1.5" data-languages="label_email">Email address</label>
+              <input type="email" value="<?= e($user['email']) ?>" disabled
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0EDE5] dark:bg-[#111312] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm text-[#6B706B] outline-none" />
+            </div>
+            <button type="submit" <?= $isDemo ? 'disabled' : '' ?> data-languages="prof_save"
+                    class="w-full py-2.5 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition disabled:opacity-40">
+              Save Name
+            </button>
+          </form>
+        </div>
+
+        <a href="profile.php?export=1"
+           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] hover:border-[#161816] dark:hover:border-white text-xs font-bold transition">
+          <i data-lucide="download" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+          <span data-languages="prof_export">Export My Data (.json)</span>
+        </a>
       </section>
 
       <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-4">
@@ -514,7 +514,6 @@ $badges = [
 
   </main>
 
-  <!-- Bottom-Right Achievement Unlock Toast Container -->
   <div id="toastStack" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-xs w-full pointer-events-none"></div>
 
   <script>
