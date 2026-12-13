@@ -201,7 +201,7 @@ $badges = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profile & Progress — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=3"></script>
+  <script src="assets/js/pwa.js?v=4"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -226,11 +226,12 @@ $badges = [
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=19" defer></script>
-  <script src="assets/js/languages.js?v=19" defer></script>
+  <script src="assets/js/theme.js?v=21" defer></script>
+  <script src="assets/js/languages.js?v=21" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
+  <!-- Mobile-Safe Responsive Navbar -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 min-h-14 flex items-center justify-between gap-2">
       <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition shrink-0">
@@ -240,12 +241,22 @@ $badges = [
 
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+                class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
           <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
           <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
 
-        <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
+        <!-- Compact select on mobile (<640px) -->
+        <select data-lang-select onchange="setLanguage(this.value)"
+                class="sm:hidden text-xs font-bold px-2 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] outline-none">
+          <option value="en">EN</option>
+          <option value="pl">PL</option>
+          <option value="es">ES</option>
+          <option value="de">DE</option>
+        </select>
+
+        <!-- Pills on desktop -->
+        <div class="hidden sm:flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
           <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
@@ -253,7 +264,7 @@ $badges = [
         </div>
 
         <a href="logout.php" data-languages="nav_logout"
-           class="text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+           class="text-[11px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 px-2 sm:px-2.5 py-1 rounded-lg bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">
           Log out
         </a>
       </div>
@@ -281,7 +292,7 @@ $badges = [
       </div>
     <?php endif; ?>
 
-    <!-- HERO PROFILE + STREAK -->
+    <!-- HERO PROFILE + STREAK SHOWCASE -->
     <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-7 space-y-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="flex items-center gap-4 min-w-0">
@@ -513,7 +524,8 @@ $badges = [
 
   </main>
 
-  <div id="toastStack" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-xs w-full pointer-events-none"></div>
+  <!-- Mobile-Safe Toast Container (max-w-[calc(100vw-2rem)] prevents any horizontal overflow!) -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-[calc(100vw-2rem)] sm:max-w-xs w-full pointer-events-none"></div>
 
   <script>
     lucide.createIcons();
@@ -532,9 +544,9 @@ $badges = [
           setTimeout(() => {
             const stack = document.getElementById('toastStack');
             const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto rounded-2xl bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2F3531] p-3.5 shadow-xl flex items-center gap-3 transform transition-all duration-300 translate-y-4 opacity-0';
+            toast.className = 'pointer-events-auto rounded-2xl bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2F3531] p-3 sm:p-3.5 shadow-xl flex items-center gap-2.5 sm:gap-3 transform transition-all duration-300 translate-y-4 opacity-0';
             toast.innerHTML = `
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${b.iconCls}">
+              <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${b.iconCls}">
                 <i data-lucide="${b.icon}" class="w-4 h-4"></i>
               </span>
               <div class="min-w-0 flex-1">
