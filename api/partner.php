@@ -10,6 +10,7 @@ if (!currentUser()) {
 
 $input = json_decode(file_get_contents('php://input'), true);
 $topic = trim((string)($input['topic'] ?? ''));
+$contextSummary = trim((string)($input['context_summary'] ?? ''));
 $transcript = trim((string)($input['transcript'] ?? ''));
 $lockedLabels = $input['locked_labels'] ?? [];
 $askedQuestions = $input['asked_questions'] ?? [];
@@ -22,19 +23,21 @@ $lockedStr = !empty($lockedLabels) ? implode(', ', array_map('strval', $lockedLa
 $askedStr = !empty($askedQuestions) ? implode(' | ', array_map('strval', $askedQuestions)) : 'none yet';
 
 $depthRule = $depth === 'detailed'
-    ? 'Ask sharp, specific exam questions about concrete terms, mechanisms, or chronology.'
+    ? 'Ask sharp, specific exam questions about concrete terms, vocabulary, mechanisms, or chronology.'
     : 'Ask clear big-picture questions about the main ideas and why they matter.';
 
-$sys = "You are a supportive oral-exam partner helping a student practice '{$topic}'. {$depthRule} "
+$ctxBlock = $contextSummary !== '' ? "\nExact exam/photo material to test: {$contextSummary}" : '';
+
+$sys = "You are a supportive oral-exam partner helping a student practice '{$topic}'. {$depthRule}{$ctxBlock} "
     . "Respond strictly in {$targetLang} with 1 COMPLETE, clear, direct question ending with '?'. "
     . "CRITICAL RULES:\n"
-    . "1. Read what the student ALREADY explained below and DO NOT ask about things they already covered!\n"
+    . "1. Base your question directly on the exam/photo material if provided, and DO NOT ask about things the student already covered!\n"
     . "2. NEVER repeat or rephrase any of these already-asked questions: [{$askedStr}].\n"
     . "3. Steer gently toward a DIFFERENT uncovered concept from: [{$lockedStr}] without giving away the answer.";
 
 $usr = $transcript !== ''
     ? "Student has ALREADY explained:\n\"{$transcript}\"\n\nAsk 1 brand-new complete question about something NOT yet explained:"
-    : "The student is just starting '{$topic}'. Ask 1 clear opening exam question ending with '?':";
+    : "The student is just starting '{$topic}'. Ask 1 clear opening exam question based on the material/concepts, ending with '?':";
 
 $ch = curl_init(ADAPTION_API_URL);
 curl_setopt_array($ch, [
@@ -44,7 +47,7 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
     CURLOPT_POSTFIELDS => json_encode([
         'model' => 'gemma-4-26b-a4b-it',
-        'temperature' => 0.5,
+        'temperature' => 0.45,
         'max_tokens' => 1800,
         'messages' => [
             ['role' => 'system', 'content' => $sys],

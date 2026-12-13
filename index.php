@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExpressYourMind — Calm Oral & Exam Confidence</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=2"></script>
+  <script src="assets/js/pwa.js?v=4"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -68,8 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=11" defer></script>
-  <script src="assets/js/languages.js?v=11" defer></script>
+  <script src="assets/js/theme.js?v=20" defer></script>
+  <script src="assets/js/languages.js?v=20" defer></script>
   <style>
     @keyframes wavePulse {
       0%, 100% { transform: scaleY(0.35); }
@@ -83,25 +83,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .breathe-active { animation: breatheRing 4s ease-in-out infinite; }
   </style>
 </head>
-<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200 overflow-x-hidden">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2">
-      <a href="index.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <a href="index.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight shrink-0">
         <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </span>
         <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
       </a>
 
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
-          <i id="iconMoon" data-lucide="moon" class="w-4 h-4"></i>
-          <i id="iconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+          <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
 
-        <div class="flex items-center gap-0.5 sm:gap-1 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5 sm:p-1">
+        <!-- Compact select on mobile (<640px) -->
+        <select data-lang-select onchange="setLanguage(this.value)"
+                class="sm:hidden text-xs font-bold px-2 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] outline-none">
+          <option value="en">EN</option>
+          <option value="pl">PL</option>
+          <option value="es">ES</option>
+          <option value="de">DE</option>
+        </select>
+
+        <!-- Pills on desktop -->
+        <div class="hidden sm:flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-1">
           <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
           <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
           <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
@@ -111,16 +121,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-14 space-y-12">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 lg:py-14 space-y-10">
     <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-      <section class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#15803D] dark:text-emerald-400 text-xs font-semibold">
+      <section class="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#15803D] dark:text-emerald-400 text-[11px] sm:text-xs font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400"></span>
           <span data-languages="badge_wellbeing">Student Wellbeing & Oral Confidence</span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
           <span data-languages="hero_title_1">Turn exam anxiety into</span><br />
           <span class="text-[#15803D] dark:text-emerald-400" data-languages="hero_title_2">calm, spoken clarity.</span>
         </h1>
@@ -129,11 +139,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           Explain any school topic out loud or in writing before your test. We detect stress freezes in real time, guide a 15s breathing reset when you go blank, and save only what you missed.
         </p>
 
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-          <form method="POST">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <form method="POST" class="w-full sm:w-auto">
             <input type="hidden" name="action" value="demo" />
             <button type="submit"
-                    class="whitespace-nowrap inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm w-full sm:w-auto">
+                    class="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
               <i data-lucide="play" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
               <span data-languages="demo_btn">Try Instant Demo</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -148,42 +158,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="font-mono text-[11px] font-bold tracking-wider text-[#5C605C] dark:text-[#9CA39D]" data-languages="preview_label">LIVE SESSION PREVIEW</span>
+              <span class="font-mono text-[10px] sm:text-[11px] font-bold tracking-wider text-[#5C605C] dark:text-[#9CA39D]" data-languages="preview_label">LIVE SESSION PREVIEW</span>
             </div>
-            <span class="font-mono text-[11px] text-[#15803D] dark:text-emerald-400 font-semibold" data-languages="preview_topic">Topic: Cellular Respiration</span>
+            <span class="font-mono text-[10px] sm:text-[11px] text-[#15803D] dark:text-emerald-400 font-semibold" data-languages="preview_topic">Topic: Cellular Respiration</span>
           </div>
 
           <div class="grid sm:grid-cols-12 gap-4 items-center">
-            <div class="sm:col-span-7 space-y-3">
-              <div class="flex items-center justify-between bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-xl px-3.5 py-2.5">
-                <div class="flex items-center gap-1 h-6 overflow-hidden">
+            <div class="sm:col-span-7 min-w-0 space-y-3">
+              <div class="flex items-center justify-between bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-xl px-3 py-2.5 gap-2">
+                <div class="flex items-center gap-1 h-6 min-w-0 overflow-hidden">
                   <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0s"></span>
                   <span class="w-1 h-6 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.15s"></span>
                   <span class="w-1 h-3 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.3s"></span>
                   <span class="w-1 h-5 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.45s"></span>
-                  <span class="w-1 h-4 bg-[#15803D] dark:bg-emerald-400 rounded-full wave-bar shrink-0" style="animation-delay:0.2s"></span>
                   <span class="ml-2 text-xs text-[#5C605C] dark:text-[#9CA39D] italic truncate" data-languages="preview_quote">"Glycolysis splits glucose..."</span>
                 </div>
-                <span class="font-mono text-[11px] font-bold shrink-0 ml-2">00:42</span>
+                <span class="font-mono text-[11px] font-bold shrink-0">00:42</span>
               </div>
 
               <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
-                  <i data-lucide="check" class="w-3 h-3"></i>
+                  <i data-lucide="check" class="w-3 h-3 shrink-0"></i>
                   <span data-languages="preview_ok">Mitochondria & Inputs</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">
-                  <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                  <i data-lucide="alert-triangle" class="w-3 h-3 shrink-0"></i>
                   <span data-languages="preview_warn">Krebs Cycle unclear</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80">
-                  <i data-lucide="x" class="w-3 h-3"></i>
+                  <i data-lucide="x" class="w-3 h-3 shrink-0"></i>
                   <span data-languages="preview_miss">ATP Yield saved to Vault</span>
                 </span>
               </div>
             </div>
 
-            <div class="sm:col-span-5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-3.5 text-center space-y-2">
+            <div class="sm:col-span-5 min-w-0 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-3.5 text-center space-y-2">
               <div class="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400" data-languages="preview_status">Freeze detected (8s) -> Calm Reset</div>
               <div id="previewBreathCircle" class="w-12 h-12 mx-auto rounded-full bg-emerald-500/15 border-2 border-[#15803D] dark:border-emerald-400 flex items-center justify-center font-mono text-[10px] font-bold text-[#15803D] dark:text-emerald-300 transition-all">
                 4-4-4
@@ -197,8 +206,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
       </section>
 
-      <section class="lg:col-span-5">
-        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 shadow-sm">
+      <section class="lg:col-span-5 min-w-0">
+        <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-7 shadow-sm">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] mb-6">
             <button type="button" onclick="switchAuthTab('login')" id="tabBtnLogin"
                     class="py-2 rounded-lg text-xs font-bold transition <?= $activeTab === 'login' ? 'bg-white dark:bg-[#1F2421] text-[#161816] dark:text-white shadow-sm' : 'text-[#5C605C] dark:text-[#9CA39D]' ?>"

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 header('Content-Type: application/json; charset=utf-8');
+@set_time_limit(60);
 
 $user = currentUser();
 if (!$user) {
@@ -12,12 +13,15 @@ if (!$user) {
 $input = json_decode(file_get_contents('php://input'), true);
 $topic = trim((string)($input['topic'] ?? ''));
 $notes = trim((string)($input['notes'] ?? ''));
+$imageBase64 = trim((string)($input['image_base64'] ?? ''));
 $langCode = $input['language'] ?? 'en';
 $depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 
-if ($topic === '') {
+$hasImage = str_starts_with($imageBase64, 'data:image/');
+
+if ($topic === '' && $notes === '' && !$hasImage) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => 'Topic is required']);
+    echo json_encode(['ok' => false, 'error' => 'Topic, notes, or photo is required']);
     exit;
 }
 
@@ -53,30 +57,41 @@ $presets = [
 ];
 
 $key = strtolower($topic);
-if ($notes === '' && $langCode === 'en' && $depth === 'overview' && isset($presets[$key])) {
-    echo json_encode(['ok' => true, 'concepts' => $presets[$key]]);
+if (!$hasImage && $notes === '' && $langCode === 'en' && $depth === 'overview' && isset($presets[$key])) {
+    echo json_encode(['ok' => true, 'detected_topic' => $topic, 'context_summary' => '', 'concepts' => $presets[$key]]);
     exit;
 }
 
 $langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
 $targetLang = $langNames[$langCode] ?? 'English';
 $depthDesc = $depth === 'detailed'
-    ? 'Focus on specific technical terms, mechanisms, dates, or deep exam details.'
-    : 'Focus on the 5 broad, big-picture core pillars of the topic.';
+    ? 'Focus on specific technical terms, vocabulary, mechanisms, or exam details.'
+    : 'Focus on the 5 broad core pillars of the material.';
 
-$prompt = "Generate exactly 5 key concepts for the school topic: \"{$topic}\". {$depthDesc}"
+$topicHint = $topic !== '' ? "Topic hint: \"{$topic}\"." : 'No topic title provided—infer the exact topic from the attached photo or notes.';
+$prompt = "{$topicHint} {$depthDesc}"
     . ($notes !== '' ? "\nReference notes:\n{$notes}" : '')
     . "\nRespond STRICTLY in {$targetLang}. Output ONLY valid raw JSON (no markdown fences) in this format:\n"
-    . '{"concepts":[{"id":1,"label":"2-3 words in ' . $targetLang . '","keywords":["stem1","stem2","stem3"]}]}'
-    . "\nPut 3-4 lowercase word stems (no inflection endings) in keywords for live speech matching.";
+    . '{"detected_topic":"2-5 word exact topic title","context_summary":"2-3 sentence summary of key vocabulary/material to test","concepts":[{"id":1,"label":"2-3 words in ' . $targetLang . '","keywords":["stem1","stem2","stem3"]}]}'
+    . "\nGenerate exactly 5 concepts. Put 3-4 lowercase word stems in keywords for live speech matching.";
 
-$ch = curl_init(ADAPTION_API_URL);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 25,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
-    CURLOPT_POSTFIELDS => json_encode([
+if ($hasImage) {
+    $url = 'https://api.prod.adaptionlabs.ai/api/v1/responses';
+    $payload = [
+        'model' => 'qwen3.5-397b',
+        'instructions' => 'Return strictly raw JSON only. Extract exact material from the attached study/test image.',
+        'input' => [[
+            'type' => 'message',
+            'role' => 'user',
+            'content' => [
+                ['type' => 'input_text', 'text' => $prompt],
+                ['type' => 'input_image', 'image_url' => $imageBase64]
+            ]
+        ]]
+    ];
+} else {
+    $url = ADAPTION_API_URL;
+    $payload = [
         'model' => 'gemma-4-26b-a4b-it',
         'temperature' => 0.2,
         'max_tokens' => 2000,
@@ -84,15 +99,32 @@ curl_setopt_array($ch, [
             ['role' => 'system', 'content' => 'Return strictly raw JSON only. No extra text.'],
             ['role' => 'user', 'content' => $prompt]
         ]
-    ])
-]);
+    ];
+}
 
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_TIMEOUT => 35,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
+    CURLOPT_POSTFIELDS => json_encode($payload)
+]);
 $res = curl_exec($ch);
 $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
 $data = json_decode((string)$res, true);
-$txt = trim((string)($data['choices'][0]['message']['content'] ?? ''));
+$txt = '';
+if (isset($data['choices'][0]['message']['content'])) {
+    $txt = $data['choices'][0]['message']['content'];
+} elseif (isset($data['output_text'])) {
+    $txt = $data['output_text'];
+} elseif (isset($data['output'][0]['content'][0]['text'])) {
+    $txt = $data['output'][0]['content'][0]['text'];
+}
+
+$txt = trim($txt);
 $txt = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt);
 $parsed = json_decode($txt, true);
 
@@ -113,8 +145,18 @@ if ($httpCode >= 400 || !is_array($parsed) || empty($parsed['concepts'])) {
             ['id' => 5, 'label' => 'Impact & Result', 'keywords' => ['result', 'effect', 'impact']]
         ]
     ];
-    echo json_encode(['ok' => true, 'concepts' => $fallbacks[$langCode] ?? $fallbacks['en']]);
+    echo json_encode([
+        'ok' => true,
+        'detected_topic' => $topic !== '' ? $topic : 'Study Notes',
+        'context_summary' => $notes,
+        'concepts' => $fallbacks[$langCode] ?? $fallbacks['en']
+    ]);
     exit;
 }
 
-echo json_encode(['ok' => true, 'concepts' => array_slice($parsed['concepts'], 0, 5)]);
+echo json_encode([
+    'ok' => true,
+    'detected_topic' => trim((string)($parsed['detected_topic'] ?? ($topic ?: 'Study Notes'))),
+    'context_summary' => trim((string)($parsed['context_summary'] ?? '')),
+    'concepts' => array_slice($parsed['concepts'], 0, 5)
+]);

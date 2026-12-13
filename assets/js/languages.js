@@ -118,7 +118,7 @@ const TRANSLATIONS = {
     st_mode_typed: "Typed Mode",
     st_mode_sample: "Sample Demo",
     st_pressure_chill: "Chill Study",
-    st_pressure_exam: "Exam Pressure (60s)",
+    st_pressure_exam: "Exam Pressure (90s)",
     st_depth_overview: "Overview (Big Picture)",
     st_depth_detailed: "Detailed (Exam Deep-Dive)",
     st_stress_before: "Stress right now:",
@@ -291,7 +291,7 @@ const TRANSLATIONS = {
     st_mode_typed: "Pisanie",
     st_mode_sample: "Próbka Demo",
     st_pressure_chill: "Spokojna nauka",
-    st_pressure_exam: "Presja egzaminu (60s)",
+    st_pressure_exam: "Presja egzaminu (90s)",
     st_depth_overview: "Ogólny zarys tematu",
     st_depth_detailed: "Szczegółowo (jak na egzamin)",
     st_stress_before: "Stres przed próbą:",
@@ -464,7 +464,7 @@ const TRANSLATIONS = {
     st_mode_typed: "Escrito",
     st_mode_sample: "Demo Rápida",
     st_pressure_chill: "Estudio Tranquilo",
-    st_pressure_exam: "Presión de Examen (60s)",
+    st_pressure_exam: "Presión de Examen (90s)",
     st_depth_overview: "Resumen general",
     st_depth_detailed: "Detallado (Examen)",
     st_stress_before: "Estrés actual:",
@@ -637,7 +637,7 @@ const TRANSLATIONS = {
     st_mode_typed: "Schreiben",
     st_mode_sample: "Beispiel-Demo",
     st_pressure_chill: "Ruhiges Lernen",
-    st_pressure_exam: "Prüfungsdruck (60s)",
+    st_pressure_exam: "Prüfungsdruck (90s)",
     st_depth_overview: "Überblick (Kernideen)",
     st_depth_detailed: "Detailliert (Prüfung)",
     st_stress_before: "Stress jetzt:",
@@ -730,6 +730,9 @@ function applyTranslations() {
     btn.className = isActive
       ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold bg-[#161816] text-[#F6F4EF] dark:bg-[#F3F4F2] dark:text-[#0D0F0E] transition'
       : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition';
+  });
+  document.querySelectorAll('[data-lang-select]').forEach(sel => {
+    sel.value = lang;
   });
 }
 

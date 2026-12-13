@@ -85,7 +85,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=3"></script>
+  <script src="assets/js/pwa.js?v=4"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -111,15 +111,14 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=18" defer></script>
-  <script src="assets/js/languages.js?v=18" defer></script>
+  <script src="assets/js/theme.js?v=20" defer></script>
+  <script src="assets/js/languages.js?v=20" defer></script>
 </head>
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
-  <!-- Clean Responsive Navbar (2 tidy rows on mobile, 1 row on desktop) -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <!-- Row 1: Brand + Theme + Language -->
+      <!-- Mobile Row 1: Brand + Theme + Compact Language Select -->
       <div class="flex items-center justify-between gap-2">
         <a href="dashboard.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight shrink-0">
           <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
@@ -131,20 +130,21 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         <div class="flex items-center gap-1.5 sm:hidden">
           <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
                   class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D]">
-            <i id="iconMoonMob" data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
-            <i id="iconSunMob" data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
           </button>
-          <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
-            <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
-            <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
-            <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
-            <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
-          </div>
+          <select data-lang-select onchange="setLanguage(this.value)"
+                  class="text-xs font-bold px-2 py-1.5 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] outline-none">
+            <option value="en">EN</option>
+            <option value="pl">PL</option>
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+          </select>
         </div>
       </div>
 
-      <!-- Row 2 on Mobile / Right Side on Desktop: XP + Profile + Desktop Controls + Logout -->
-      <div class="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
+      <!-- Mobile Row 2 / Desktop Right -->
+      <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
         <div class="flex items-center gap-1.5">
           <?php if ($user['is_demo']): ?>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
@@ -183,7 +183,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           </div>
 
           <a href="logout.php" data-languages="nav_logout"
-             class="text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+             class="text-[11px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 px-2.5 py-1 rounded-lg bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">
             Log out
           </a>
         </div>
@@ -191,11 +191,11 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-7">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+      <div class="min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight truncate">
           <span data-languages="dash_welcome">Welcome back,</span> <?= e($user['name']) ?>
         </h1>
         <p class="text-xs sm:text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="dash_sub">Track how your clarity rises and your stress freezes drop over time.</p>
@@ -209,8 +209,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
     <!-- Stats Row -->
     <div class="grid md:grid-cols-3 gap-4">
-
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
+      <div class="min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_avg">Clarity Progression</span>
           <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
@@ -235,7 +234,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
+      <div class="min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_stress">Stress & Freeze Control</span>
           <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center">
@@ -266,7 +265,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         </div>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
+      <div class="min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="stat_gaps">Gap Vault Mastery</span>
           <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#232624] text-[#161816] dark:text-white flex items-center justify-center">
@@ -288,13 +287,12 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- Chart + Gap Vault -->
+    <!-- Chart + Gap Vault (min-w-0 fixes horizontal overflow!) -->
     <div class="grid lg:grid-cols-12 gap-6">
 
-      <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6">
+      <section class="lg:col-span-7 min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold" data-languages="chart_title">Confidence & Calm Curve</h2>
@@ -305,15 +303,14 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400/70"></span> <span data-languages="legend_freezes">Freezes</span></span>
           </div>
         </div>
-        <div class="h-56 sm:h-64">
+        <div class="relative w-full h-56 sm:h-64">
           <canvas id="confidenceChart"></canvas>
         </div>
       </section>
 
-      <!-- Mobile-friendly Gap Vault (buttons stack cleanly underneath on phones!) -->
-      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 flex flex-col">
+      <section class="lg:col-span-5 min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 flex flex-col">
         <div class="flex items-start justify-between gap-2 mb-4">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-base font-bold" data-languages="vault_title">The Gap Vault</h2>
             <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]" data-languages="vault_sub">Missed concepts saved from past attempts — review only what matters</p>
           </div>
@@ -339,7 +336,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
                   <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
                     <?= e($gap['topic']) ?>
                   </span>
-                  <p class="text-xs text-[#2E312E] dark:text-[#D5DAD6] mt-1.5 leading-relaxed"><?= e($gap['concept_text']) ?></p>
+                  <p class="text-xs text-[#2E312E] dark:text-[#D5DAD6] mt-1.5 leading-relaxed break-words"><?= e($gap['concept_text']) ?></p>
                 </div>
                 <div class="shrink-0 flex items-center gap-1.5 self-end sm:self-center">
                   <button type="button" onclick="markGapDone(<?= (int)$gap['id'] ?>)" title="Mark mastered (+15 XP)"
@@ -372,7 +369,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <?php foreach (array_slice($recentSessions, 0, 8) as $s): ?>
             <button type="button" onclick="openSessionModal(<?= (int)$s['id'] ?>)"
-                    class="text-left p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#15803D] dark:hover:border-emerald-400 space-y-2.5 transition">
+                    class="min-w-0 text-left p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#15803D] dark:hover:border-emerald-400 space-y-2.5 transition">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="px-2 py-0.5 rounded bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] text-[#4B4F4B] dark:text-[#A3AAA4] uppercase font-semibold">
                   <?= e($s['mode']) ?> • <?= e($s['pressure_mode']) ?>
@@ -391,7 +388,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       <?php endif; ?>
     </section>
 
-    <!-- Helpful Mobile Home-Screen Tip -->
     <footer class="pt-2 pb-4 text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-[#151816]/80 border border-[#E5E1D8] dark:border-[#252926] text-[11px] text-[#5C605C] dark:text-[#9CA39D]">
         <i data-lucide="smartphone" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 shrink-0"></i>
@@ -401,15 +397,14 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
   </main>
 
-  <!-- Session Inspector Modal -->
   <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
-        <div>
+        <div class="min-w-0">
           <span id="modalMeta" class="text-[11px] font-mono uppercase text-[#15803D] dark:text-emerald-400 font-bold"></span>
-          <h3 id="modalTitle" class="text-xl font-extrabold mt-0.5"></h3>
+          <h3 id="modalTitle" class="text-xl font-extrabold mt-0.5 break-words"></h3>
         </div>
-        <button type="button" onclick="closeSessionModal()" class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center">
+        <button type="button" onclick="closeSessionModal()" class="w-8 h-8 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -477,13 +472,40 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       } catch (e) {}
     }
 
+    // Export genuinely useful Study Cheat Sheet including follow-up questions & model answers!
     function exportAllGaps() {
-      const rows = openGapsData.map(g => `<div class="card"><span>${g.topic}</span><p>${g.concept_text}</p></div>`).join('');
-      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ExpressYourMind — Gap Vault</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:16px;background:#f6f4ef;color:#161816}.card{background:#fff;border:1px solid #e5e1d8;border-radius:12px;padding:14px;margin-top:10px}span{font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase}</style></head><body><h1>Gap Vault — Quick Review</h1>${rows}</body></html>`;
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      const byTopic = {};
+      sessions.forEach(s => {
+        try {
+          const fb = JSON.parse(s.ai_feedback_json || '{}');
+          byTopic[s.topic.toLowerCase()] = fb;
+        } catch (e) {}
+      });
+
+      const grouped = {};
+      openGapsData.forEach(g => {
+        if (!grouped[g.topic]) grouped[g.topic] = [];
+        grouped[g.topic].push(g.concept_text);
+      });
+
+      const cards = Object.entries(grouped).map(([topic, items]) => {
+        const fb = byTopic[topic.toLowerCase()] || {};
+        return `
+          <div class="card">
+            <h2>${esc(topic)}</h2>
+            <p class="sub">Key Concepts You Missed:</p>
+            <ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+            ${fb.followup_question ? `<div class="box"><strong>Practice Question:</strong> ${esc(fb.followup_question)}</div>` : ''}
+            ${fb.model_answer ? `<div class="box green"><strong>Ideal Study Answer:</strong><br>${esc(fb.model_answer)}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ExpressYourMind — Study Sheet</title><style>body{font-family:system-ui,sans-serif;max-width:680px;margin:24px auto;padding:16px;background:#f6f4ef;color:#161816;line-height:1.5}h1{font-size:22px}h2{font-size:17px;margin:0 0 6px;color:#15803d}.sub{font-size:12px;font-weight:700;color:#5c605c;margin:0}.card{background:#fff;border:1px solid #e5e1d8;border-radius:14px;padding:18px;margin-top:14px}.box{background:#faf9f6;border:1px solid #e5e1d8;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}.green{background:#ecfdf5;border-color:#a7f3d0}</style></head><body><h1>Gap Vault — Offline Study Guide</h1>${cards}</body></html>`;
       const blob = new Blob([html], { type: 'text/html' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'expressyourmind-gap-vault.html';
+      a.download = 'expressyourmind-study-guide.html';
       a.click();
     }
 
