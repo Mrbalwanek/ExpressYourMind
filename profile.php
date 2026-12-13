@@ -201,7 +201,7 @@ $badges = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profile & Progress — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=2"></script>
+  <script src="assets/js/pwa.js?v=3"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -226,19 +226,19 @@ $badges = [
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=17" defer></script>
-  <script src="assets/js/languages.js?v=17" defer></script>
+  <script src="assets/js/theme.js?v=19" defer></script>
+  <script src="assets/js/languages.js?v=19" defer></script>
 </head>
-<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
-      <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 min-h-14 flex items-center justify-between gap-2">
+      <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition shrink-0">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
         <span data-languages="st_back">Back to Dashboard</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
                 class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
           <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
@@ -260,7 +260,7 @@ $badges = [
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
     <?php if ($isDemo): ?>
       <div class="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2.5">
@@ -281,10 +281,10 @@ $badges = [
       </div>
     <?php endif; ?>
 
-    <!-- HERO PROFILE + ALIGNED STREAK CARD -->
-    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 sm:p-7 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="flex items-center gap-4 sm:gap-5">
+    <!-- HERO PROFILE + STREAK -->
+    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-center gap-4 min-w-0">
           <div class="relative shrink-0">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#1C201E] to-[#0D0F0E] dark:from-[#F6F4EF] dark:to-[#DCD7CD] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center font-extrabold text-2xl sm:text-3xl shadow-sm">
               <?= e($initial) ?>
@@ -294,15 +294,15 @@ $badges = [
             </span>
           </div>
 
-          <div class="space-y-1.5">
+          <div class="space-y-1.5 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight"><?= e($user['name']) ?></h1>
+              <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight truncate"><?= e($user['name']) ?></h1>
               <span data-languages="<?= e($rankKey) ?>"
                     class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                 <?= e($rankDefaults[min(5, $level)]) ?>
               </span>
             </div>
-            <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]">
+            <p class="text-xs text-[#5C605C] dark:text-[#9CA39D] truncate">
               <?= e($user['email']) ?> • <span data-languages="prof_joined">Joined</span> <?= e($joinedAt ?: '—') ?>
             </p>
             <?php if (!empty($langUsed)): ?>
@@ -317,8 +317,7 @@ $badges = [
           </div>
         </div>
 
-        <!-- Clean Flush-Right 7-Day Streak Card -->
-        <div class="shrink-0 px-4 py-3.5 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800/70 space-y-2.5">
+        <div class="w-full md:w-auto shrink-0 px-4 py-3.5 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800/70 space-y-2.5">
           <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-2">
               <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
@@ -355,30 +354,30 @@ $badges = [
 
         <div class="sm:col-span-5 grid grid-cols-3 gap-2 text-center">
           <div class="p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <div class="font-mono text-base font-extrabold"><?= $totalSessions ?> <span class="text-[11px] font-normal text-[#6B706B]">(<?= (int)round($totalSec / 60) ?>m)</span></div>
+            <div class="font-mono text-sm sm:text-base font-extrabold"><?= $totalSessions ?> <span class="text-[10px] font-normal text-[#6B706B]">(<?= (int)round($totalSec / 60) ?>m)</span></div>
             <div class="text-[10px] text-[#5C605C] dark:text-[#9CA39D]" data-languages="prof_sessions">Sessions</div>
           </div>
           <div class="p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <div class="font-mono text-base font-extrabold text-amber-600 dark:text-amber-400"><?= $bestScore ?>%</div>
+            <div class="font-mono text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400"><?= $bestScore ?>%</div>
             <div class="text-[10px] text-[#5C605C] dark:text-[#9CA39D]" data-languages="prof_best">Best Score</div>
           </div>
           <div class="p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <div class="font-mono text-base font-extrabold text-[#15803D] dark:text-emerald-400"><?= $masteredGaps ?></div>
+            <div class="font-mono text-sm sm:text-base font-extrabold text-[#15803D] dark:text-emerald-400"><?= $masteredGaps ?></div>
             <div class="text-[10px] text-[#5C605C] dark:text-[#9CA39D]" data-languages="mastered_word">Mastered</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8 COLORFUL TIERED MILESTONES -->
-    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-4">
+    <!-- 8 COLORFUL MILESTONES -->
+    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D]" data-languages="prof_badges_title">Milestones & Achievements</h2>
         <span class="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-bold">
           <?= count(array_filter($badges, fn($b) => $b['unlocked'])) ?> / <?= count($badges) ?>
         </span>
       </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <?php foreach ($badges as $b): ?>
           <div class="p-3.5 rounded-xl border flex items-center gap-3 transition <?= $b['unlocked'] ? $b['cardCls'] : 'bg-[#FAF9F6] dark:bg-[#1B1F1C] border-[#E5E1D8] dark:border-[#2A2E2B] opacity-50 grayscale' ?>">
             <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 <?= $b['unlocked'] ? $b['iconCls'] : 'bg-[#EFECE4] dark:bg-[#252926] text-[#6B706B]' ?>">
@@ -393,9 +392,9 @@ $badges = [
       </div>
     </section>
 
-    <!-- RECENT STUDY ACTIVITY TIMELINE -->
-    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-4">
-      <div class="flex items-center justify-between">
+    <!-- RECENT STUDY ACTIVITY -->
+    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D]" data-languages="prof_history_title">Recent Activity Log</h2>
         <a href="studio.php" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline" data-languages="btn_new_session">+ Start Practice Session</a>
       </div>
@@ -404,10 +403,10 @@ $badges = [
       <?php else: ?>
         <div class="divide-y divide-[#EFECE4] dark:divide-[#232624]">
           <?php foreach (array_slice($allSessions, 0, 5) as $s): ?>
-            <div class="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3">
+            <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-xs sm:text-sm truncate"><?= e($s['topic']) ?></span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-xs sm:text-sm truncate max-w-[180px] sm:max-w-none"><?= e($s['topic']) ?></span>
                   <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] uppercase"><?= e($s['language'] ?? 'en') ?></span>
                   <span class="font-mono text-[10px] text-[#6B706B]"><?= e(substr((string)$s['created_at'], 0, 10)) ?></span>
                 </div>
@@ -431,7 +430,7 @@ $badges = [
 
     <!-- SETTINGS FORMS -->
     <div class="grid md:grid-cols-2 gap-6">
-      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 flex flex-col justify-between space-y-4">
+      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 flex flex-col justify-between space-y-4">
         <div class="space-y-4">
           <h2 class="text-base font-bold" data-languages="prof_info_title">Profile Details</h2>
           <form method="POST" autocomplete="off" class="space-y-4">
@@ -460,7 +459,7 @@ $badges = [
         </a>
       </section>
 
-      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 space-y-4">
+      <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 space-y-4">
         <h2 class="text-base font-bold" data-languages="prof_pass_title">Change Password</h2>
         <form method="POST" autocomplete="off" class="space-y-3">
           <input type="hidden" name="action" value="change_password" />
@@ -488,14 +487,14 @@ $badges = [
     </div>
 
     <details class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926]">
-      <summary class="cursor-pointer px-6 py-4 text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center justify-between">
+      <summary class="cursor-pointer px-5 sm:px-6 py-4 text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center justify-between">
         <span class="inline-flex items-center gap-2">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
           <span data-languages="prof_danger_title">Delete Account</span>
         </span>
         <i data-lucide="chevron-down" class="w-4 h-4"></i>
       </summary>
-      <div class="px-6 pb-6 pt-2 border-t border-[#EFECE4] dark:border-[#232624] space-y-3">
+      <div class="px-5 sm:px-6 pb-6 pt-2 border-t border-[#EFECE4] dark:border-[#232624] space-y-3">
         <p class="text-xs text-[#5C605C] dark:text-[#A3AAA4]" data-languages="prof_danger_desc">
           Permanently delete your account, all saved sessions, and Gap Vault history. This cannot be undone.
         </p>

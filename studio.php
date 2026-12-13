@@ -12,7 +12,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Practice Studio — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=2"></script>
+  <script src="assets/js/pwa.js?v=3"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -37,8 +37,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=13" defer></script>
-  <script src="assets/js/languages.js?v=13" defer></script>
+  <script src="assets/js/theme.js?v=19" defer></script>
+  <script src="assets/js/languages.js?v=19" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -57,18 +57,18 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     .svg-flow { stroke-dasharray: 6 6; animation: lineFlow 1.2s linear infinite; }
   </style>
 </head>
-<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
-      <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-14 flex items-center justify-between gap-2">
+      <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition shrink-0">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
         <span data-languages="st_back">Back to Dashboard</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+                class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
           <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
           <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
@@ -83,18 +83,18 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-6">
 
     <!-- Step 1: Pre-Session Setup -->
-    <section id="setupCard" class="space-y-5">
+    <section id="setupCard" class="space-y-4 sm:space-y-5">
       <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-languages="st_title">Practice Studio</h1>
-        <p class="text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="st_sub">
+        <p class="text-xs sm:text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="st_sub">
           Explain freely or practice Q&A with your AI Partner. Watch concepts light up live.
         </p>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 space-y-5">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-6 space-y-5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D] mb-2" data-languages="st_topic_label">
             What topic are you practicing?
@@ -102,9 +102,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <input type="text" id="topicInput" value="<?= e($preTopic) ?>"
                  data-languages-ph="st_topic_ph"
                  placeholder="e.g., Photosynthesis, World War I, Binary Search..."
-                 class="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-base font-semibold focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
+                 class="w-full px-3.5 sm:px-4 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm sm:text-base font-semibold focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
 
-          <div class="flex flex-wrap gap-2 mt-2.5">
+          <div class="flex flex-wrap gap-1.5 sm:gap-2 mt-2.5">
             <button type="button" onclick="pickTopic('Photosynthesis')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#161816] dark:hover:border-white transition">Photosynthesis</button>
             <button type="button" onclick="pickTopic('Human Blood System')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#161816] dark:hover:border-white transition">Human Blood System</button>
             <button type="button" onclick="pickTopic('Causes of World War I')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] border border-[#E5E1D8] dark:border-[#2A2E2B] hover:border-[#161816] dark:hover:border-white transition">Causes of WWI</button>
@@ -113,78 +113,78 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </div>
 
         <details class="group border border-[#E5E1D8] dark:border-[#252926] rounded-xl bg-[#FAF9F6] dark:bg-[#111312]">
-          <summary class="cursor-pointer px-4 py-3 text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] flex items-center justify-between">
+          <summary class="cursor-pointer px-4 py-3 text-xs font-semibold text-[#3F433F] dark:text-[#C5CBC6] flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-2">
-              <i data-lucide="image-plus" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
+              <i data-lucide="image-plus" class="w-4 h-4 text-[#15803D] dark:text-emerald-400 shrink-0"></i>
               <span data-languages="st_notes_toggle">Add class notes or textbook photo (optional)</span>
             </span>
-            <i data-lucide="chevron-down" class="w-4 h-4 transition group-open:rotate-180"></i>
+            <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition group-open:rotate-180"></i>
           </summary>
           <div class="px-4 pb-4 pt-2 space-y-3 border-t border-[#E5E1D8] dark:border-[#252926]">
             <textarea id="notesInput" rows="3" data-languages-ph="st_notes_ph"
                       placeholder="Paste key notes here so AI checks you against your exact class material..."
                       class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs outline-none"></textarea>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
               <label class="text-xs font-medium text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_photo_label">Or upload a notebook / textbook photo:</label>
               <input type="file" id="notesImageInput" accept="image/*" onchange="handleImageUpload(event)"
-                     class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#161816] file:text-white dark:file:bg-[#F3F4F2] dark:file:text-[#0D0F0E] cursor-pointer" />
+                     class="text-xs w-full sm:w-auto file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#161816] file:text-white dark:file:bg-[#F3F4F2] dark:file:text-[#0D0F0E] cursor-pointer" />
               <span id="imageStatus" class="text-[11px] font-mono text-[#15803D] dark:text-emerald-400"></span>
             </div>
           </div>
         </details>
 
-        <!-- 4 Selectors -->
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+        <!-- 4 Selectors (full width 2-up pills on phones!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="flex w-full rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setStyleMode('feynman')" id="styleBtnFeynman"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_style_feynman">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center" data-languages="st_style_feynman">
               Monologue
             </button>
             <button type="button" onclick="setStyleMode('qa')" id="styleBtnQa"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_style_qa">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center" data-languages="st_style_qa">
               AI Interview
             </button>
           </div>
 
-          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+          <div class="flex w-full rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setInputMode('voice')" id="modeBtnVoice"
                     class="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition">
-              <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
+              <i data-lucide="mic" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 shrink-0"></i>
               <span data-languages="st_mode_voice">Voice Mic</span>
             </button>
             <button type="button" onclick="setInputMode('typed')" id="modeBtnTyped"
                     class="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition">
-              <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
+              <i data-lucide="keyboard" class="w-3.5 h-3.5 shrink-0"></i>
               <span data-languages="st_mode_typed">Typed Mode</span>
             </button>
           </div>
 
-          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+          <div class="flex w-full rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setPressureMode('chill')" id="pressBtnChill"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_pressure_chill">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center" data-languages="st_pressure_chill">
               Chill Study
             </button>
             <button type="button" onclick="setPressureMode('exam')" id="pressBtnExam"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_pressure_exam">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center" data-languages="st_pressure_exam">
               Exam (60s)
             </button>
           </div>
 
-          <div class="inline-flex rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
+          <div class="flex w-full rounded-xl bg-[#F6F4EF] dark:bg-[#0D0F0E] border border-[#E5E1D8] dark:border-[#232624] p-1 gap-1">
             <button type="button" onclick="setDepthMode('overview')" id="depthBtnOverview"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition" data-languages="st_depth_overview">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center" data-languages="st_depth_overview">
               Overview
             </button>
             <button type="button" onclick="setDepthMode('detailed')" id="depthBtnDetailed"
-                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition" data-languages="st_depth_detailed">
+                    class="flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center" data-languages="st_depth_detailed">
               Detailed
             </button>
           </div>
         </div>
 
         <!-- Wellbeing + Ambience + Launch -->
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EFECE4] dark:border-[#232624]">
-          <div class="flex flex-wrap items-center gap-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3 border-t border-[#EFECE4] dark:border-[#232624]">
+          <div class="flex flex-wrap items-center gap-4">
             <div class="flex items-center gap-2">
               <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_stress_before">Stress right now:</span>
               <div class="flex items-center gap-1" id="stressBeforeGroup">
@@ -208,14 +208,14 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <div class="flex items-center gap-2.5 w-full lg:w-auto">
             <button type="button" onclick="quickSampleLaunch()"
-                    class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition shrink-0">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span data-languages="st_mode_sample">Sample Demo</span>
             </button>
             <button type="button" onclick="enterZenStudio()" id="btnEnterStudio"
-                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
+                    class="flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
               <span data-languages="st_start_session">Enter Zen Studio</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -226,41 +226,46 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     </section>
 
     <!-- Step 2: ZEN FOCUS STUDIO -->
-    <section id="zenWorkspace" class="hidden space-y-5">
+    <section id="zenWorkspace" class="hidden space-y-4 sm:space-y-5">
 
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-            <span data-languages="st_edit_setup">Change Topic</span>
-          </button>
-          <span class="text-[#DCD7CD] dark:text-[#2A2E2B]">|</span>
-          <span id="zenTopicTitle" class="font-bold text-sm max-w-[140px] sm:max-w-none truncate"></span>
-          <span id="zenStyleBadge" class="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"></span>
+      <!-- Clean 2-Row Mobile Zen Bar -->
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1 shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span data-languages="st_edit_setup">Change Topic</span>
+            </button>
+            <span class="text-[#DCD7CD] dark:text-[#2A2E2B]">|</span>
+            <span id="zenTopicTitle" class="font-bold text-xs sm:text-sm truncate"></span>
+          </div>
+          <span id="zenStyleBadge" class="hidden sm:inline-block text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0"></span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="font-mono text-lg sm:text-xl font-bold" id="timerDisplay">00:00</div>
-          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <span data-languages="st_unlocked_lbl">Unlocked:</span> <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
-          </span>
-          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
-            <span data-languages="st_freezes_lbl">Freezes:</span> <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
-          </span>
+        <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
+          <div class="flex items-center gap-2">
+            <div class="font-mono text-base sm:text-xl font-bold" id="timerDisplay">00:00</div>
+            <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 sm:py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+              <span data-languages="st_unlocked_lbl">Unlocked:</span> <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
+            </span>
+            <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 sm:py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+              <span data-languages="st_freezes_lbl">Freezes:</span> <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
+            </span>
+          </div>
           <button type="button" onclick="openPanicReset()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
+                  class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] sm:text-xs font-bold transition shrink-0">
             <i data-lucide="wind" class="w-3.5 h-3.5"></i>
             <span data-languages="st_panic_btn">Panic Reset (15s)</span>
           </button>
         </div>
       </div>
 
-      <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex items-center justify-between gap-3">
+      <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
           <span id="freezeAlertText" data-languages="st_freeze_alert">Freeze detected — take a calm breath or ask your Partner for a nudge.</span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 self-end sm:self-center">
           <button type="button" onclick="askPartnerQuestion()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-amber-300 dark:border-amber-700" data-languages="st_ask_partner_btn">Ask Partner</button>
           <button type="button" onclick="openPanicReset()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white" data-languages="st_reset_short">15s Reset</button>
         </div>
@@ -268,11 +273,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       <div class="grid lg:grid-cols-12 gap-5">
 
-        <!-- LEFT: Living Constellation -->
-        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <!-- LEFT: Mobile-Safe Living Constellation -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-3.5 sm:p-5 flex flex-col justify-between space-y-4">
 
-          <div id="constellationBox" class="relative w-full h-[300px] sm:h-[340px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden transition-all">
-            <div class="absolute top-3 left-3.5 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#151816]/90 border border-[#E5E1D8] dark:border-[#2A2E2B] text-[11px] font-mono font-semibold">
+          <div id="constellationBox" class="relative w-full h-[350px] sm:h-[340px] rounded-2xl bg-[#FAF9F6] dark:bg-[#0A0C0B] border border-[#E5E1D8] dark:border-[#232624] overflow-hidden transition-all">
+            <div class="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#151816]/90 border border-[#E5E1D8] dark:border-[#2A2E2B] text-[10px] sm:text-[11px] font-mono font-semibold">
               <span id="flowDot" class="w-2 h-2 rounded-full bg-[#8A8E8A]"></span>
               <span id="flowStatusText">Ready</span>
             </div>
@@ -282,11 +287,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               <span class="text-xs font-mono font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_preparing">Mapping key concepts...</span>
             </div>
 
-            <canvas id="waveCanvas" class="absolute bottom-0 left-0 w-full h-14 pointer-events-none opacity-80"></canvas>
+            <canvas id="waveCanvas" class="absolute bottom-0 left-0 w-full h-12 sm:h-14 pointer-events-none opacity-80"></canvas>
             <svg id="constellationSvg" viewBox="0 0 600 340" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
 
             <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
-                 class="absolute z-20 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-xs sm:text-sm shadow-lg text-center max-w-[160px] sm:max-w-[200px] truncate transition-transform duration-75">
+                 class="absolute z-20 px-3.5 sm:px-5 py-2 sm:py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-xs sm:text-sm shadow-lg text-center max-w-[140px] sm:max-w-[200px] truncate transition-transform duration-75">
               Topic
             </div>
 
@@ -295,7 +300,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
           <div id="voicePanel" class="flex flex-wrap items-center justify-center gap-3">
             <button type="button" id="btnRecordToggle" onclick="toggleVoiceRecording()"
-                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm">
               <i data-lucide="mic" class="w-4 h-4"></i>
               <span id="btnRecordLabel" data-languages="st_start_voice">Start Speaking</span>
             </button>
@@ -303,7 +308,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
           <div id="typedControls" class="hidden flex justify-center">
             <button type="button" onclick="startTypedSession()"
-                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition">
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition">
               <i data-lucide="play" class="w-4 h-4"></i>
               <span data-languages="st_start_typed">Start 60s Typed Run</span>
             </button>
@@ -346,14 +351,14 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               </label>
               <textarea id="explanationInput" rows="5" data-languages-ph="st_transcript_ph"
                         placeholder="Speak into your mic or type here..."
-                        class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
+                        class="flex-1 min-h-[115px] w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
             </div>
           </div>
 
-          <div class="pt-2 flex items-center justify-between gap-3">
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span id="studioError" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium"></span>
             <button type="button" onclick="submitForDiagnosis()"
-                    class="ml-auto inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition shadow-sm">
+                    class="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition shadow-sm">
               <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
               <span data-languages="st_finish_btn">Finish & Diagnose</span>
             </button>
@@ -371,26 +376,26 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
     <!-- Step 3: DIAGNOSIS REPORT -->
     <section id="diagnosisSection" class="hidden space-y-5">
-      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-7 space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-7 space-y-6">
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#EFECE4] dark:border-[#232624] pb-6">
-          <div class="space-y-2 max-w-2xl">
-            <div class="flex items-center gap-2.5">
-              <span class="text-[11px] font-mono uppercase tracking-wider text-[#15803D] dark:text-emerald-400 font-bold" data-languages="st_diag_title">Session Diagnosis</span>
-              <span id="diagXp" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">+0 XP</span>
+        <div class="flex flex-row items-center justify-between gap-4 border-b border-[#EFECE4] dark:border-[#232624] pb-5">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#15803D] dark:text-emerald-400 font-bold" data-languages="st_diag_title">Session Diagnosis</span>
+              <span id="diagXp" class="font-mono text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">+0 XP</span>
             </div>
-            <h2 id="diagTopic" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
-            <p id="diagSummary" class="text-sm text-[#5C605C] dark:text-[#A3AAA4] leading-relaxed"></p>
+            <h2 id="diagTopic" class="text-xl sm:text-3xl font-extrabold tracking-tight truncate"></h2>
+            <p id="diagSummary" class="text-xs sm:text-sm text-[#5C605C] dark:text-[#A3AAA4] leading-relaxed"></p>
           </div>
 
-          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
+            <svg class="w-20 h-20 sm:w-24 sm:h-24 -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" class="text-[#EFECE4] dark:text-[#232624]" />
               <circle id="scoreRingCircle" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"
                       stroke-dasharray="264" stroke-dashoffset="264" class="text-[#15803D] dark:text-emerald-400 transition-all duration-700" />
             </svg>
             <div class="absolute text-center">
-              <div id="diagScore" class="font-mono text-xl font-extrabold">0%</div>
+              <div id="diagScore" class="font-mono text-lg sm:text-xl font-extrabold">0%</div>
             </div>
           </div>
         </div>
@@ -401,7 +406,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </div>
 
         <div id="replayCard" class="hidden rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold flex items-center gap-2">
               <i data-lucide="headphones" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
               <span data-languages="st_replay_title">Voice Replay & Silence Timeline</span>
@@ -434,7 +439,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </div>
 
-        <!-- Interactive Plain-English Jargon Check -->
         <div id="jargonCard" class="hidden rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 space-y-2.5">
           <div class="text-[11px] font-mono font-bold uppercase text-amber-800 dark:text-amber-300" data-languages="st_jargon_title">Plain-English Check</div>
           <p id="jargonText" class="text-xs leading-relaxed font-medium"></p>
@@ -449,7 +453,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <p id="jargonFeedback" class="text-xs font-semibold text-[#15803D] dark:text-emerald-400"></p>
         </div>
 
-        <!-- Round 2: Follow-Up & Single-Use 45s Live Defense -->
         <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B] p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -504,7 +507,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </div>
         </details>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE4] dark:border-[#232624]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EFECE4] dark:border-[#232624]">
           <div class="flex items-center gap-2.5">
             <span class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D]" data-languages="st_stress_after">How stressed do you feel now?</span>
             <div class="flex items-center gap-1" id="stressAfterGroup">
@@ -518,17 +521,17 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <span id="stressSavedMsg" class="text-[11px] font-mono text-[#15803D] dark:text-emerald-400"></span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="grid grid-cols-1 sm:flex items-center gap-2">
             <button type="button" onclick="downloadOfflineCheatSheet()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold">
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold">
               <i data-lucide="download" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400"></i>
               <span data-languages="st_download_sheet">Offline Cheat Sheet (.html)</span>
             </button>
             <button type="button" onclick="resetForNewRun()"
-                    class="px-4 py-2 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] text-xs font-bold" data-languages="st_new_run">
+                    class="px-4 py-2.5 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] text-xs font-bold text-center" data-languages="st_new_run">
               Practice Again
             </button>
-            <a href="dashboard.php" class="px-4 py-2 rounded-xl border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold" data-languages="st_back">
+            <a href="dashboard.php" class="px-4 py-2.5 rounded-xl border border-[#DCD7CD] dark:border-[#2F3531] text-xs font-bold text-center" data-languages="st_back">
               Back to Dashboard
             </a>
           </div>
@@ -539,10 +542,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
   </main>
 
-  <div id="panicModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/90 backdrop-blur-md flex items-center justify-center p-6">
-    <div class="max-w-md w-full rounded-3xl bg-[#151816] border border-[#2A2E2B] p-8 text-center text-[#F3F4F2] space-y-6 shadow-2xl">
+  <div id="panicModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/90 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="max-w-md w-full rounded-3xl bg-[#151816] border border-[#2A2E2B] p-7 text-center text-[#F3F4F2] space-y-6 shadow-2xl">
       <div class="text-xs font-mono uppercase tracking-widest text-emerald-400" data-languages="st_panic_title">Panic Reset • 4-4-4 Breathing</div>
-      <div class="w-36 h-36 mx-auto rounded-full bg-emerald-500/10 border-2 border-emerald-400 flex flex-col items-center justify-center calm-circle">
+      <div class="w-32 h-32 sm:w-36 sm:h-36 mx-auto rounded-full bg-emerald-500/10 border-2 border-emerald-400 flex flex-col items-center justify-center calm-circle">
         <span id="panicPhaseText" class="text-lg font-bold text-white">Inhale</span>
         <span id="panicTimerText" class="font-mono text-xs text-emerald-300 mt-1">15s</span>
       </div>
@@ -561,13 +564,25 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
     const GAP_ID = <?= $gapId ?>;
     const LOCALE_MAP = { en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' };
-    const NODE_POS = [
-      { xPct: 20, yPct: 19, svgX: 120, svgY: 65 },
-      { xPct: 80, yPct: 19, svgX: 480, svgY: 65 },
-      { xPct: 18, yPct: 70, svgX: 108, svgY: 238 },
-      { xPct: 50, yPct: 85, svgX: 300, svgY: 289 },
-      { xPct: 82, yPct: 70, svgX: 492, svgY: 238 }
-    ];
+
+    function getNodePositions() {
+      if (window.innerWidth < 640) {
+        return [
+          { xPct: 26, yPct: 17, svgX: 156, svgY: 58 },
+          { xPct: 74, yPct: 17, svgX: 444, svgY: 58 },
+          { xPct: 26, yPct: 72, svgX: 156, svgY: 245 },
+          { xPct: 50, yPct: 89, svgX: 300, svgY: 302 },
+          { xPct: 74, yPct: 72, svgX: 444, svgY: 245 }
+        ];
+      }
+      return [
+        { xPct: 20, yPct: 19, svgX: 120, svgY: 65 },
+        { xPct: 80, yPct: 19, svgX: 480, svgY: 65 },
+        { xPct: 18, yPct: 70, svgX: 108, svgY: 238 },
+        { xPct: 50, yPct: 85, svgX: 300, svgY: 289 },
+        { xPct: 82, yPct: 70, svgX: 492, svgY: 238 }
+      ];
+    }
 
     let styleMode = 'feynman';
     let inputMode = 'voice';
@@ -644,8 +659,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function setStyleMode(m) {
       styleMode = m;
       const isF = m === 'feynman';
-      document.getElementById('styleBtnFeynman').className = isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('styleBtnQa').className = !isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('styleBtnFeynman').className = isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
+      document.getElementById('styleBtnQa').className = !isF ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
     }
 
     function setInputMode(m) {
@@ -660,16 +675,16 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function setPressureMode(m) {
       pressureMode = m;
       const isC = m === 'chill';
-      document.getElementById('pressBtnChill').className = isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('pressBtnExam').className = !isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('pressBtnChill').className = isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
+      document.getElementById('pressBtnExam').className = !isC ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
       updateTimerDisplay();
     }
 
     function setDepthMode(d) {
       depthMode = d;
       const isO = d === 'overview';
-      document.getElementById('depthBtnOverview').className = isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
-      document.getElementById('depthBtnDetailed').className = !isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition';
+      document.getElementById('depthBtnOverview').className = isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
+      document.getElementById('depthBtnDetailed').className = !isO ? 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1F2421] shadow-sm transition text-center' : 'flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-[#5C605C] dark:text-[#9CA39D] transition text-center';
     }
 
     function togglePartnerMute() {
@@ -832,14 +847,16 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function renderConstellation() {
       const svg = document.getElementById('constellationSvg');
       const container = document.getElementById('constellationNodes');
+      if (!svg || !container) return;
       svg.innerHTML = '';
       container.innerHTML = '';
 
       const isDark = document.documentElement.classList.contains('dark');
       const conceptWord = dict().st_concept_lbl || 'Concept';
+      const positions = getNodePositions();
 
       concepts.slice(0, 5).forEach((c, idx) => {
-        const pos = NODE_POS[idx];
+        const pos = positions[idx];
         const unlocked = unlockedIds.has(c.id);
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -857,7 +874,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         card.style.top = pos.yPct + '%';
         card.style.transform = 'translate(-50%, -50%)';
         card.className = unlocked
-          ? 'absolute pointer-events-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-[10px] sm:text-xs font-bold shadow-md text-center whitespace-nowrap max-w-[135px] sm:max-w-[190px] truncate node-unlocked'
+          ? 'absolute pointer-events-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border-2 border-[#15803D] dark:border-emerald-400 text-[#15803D] dark:text-emerald-300 text-[10px] sm:text-xs font-bold shadow-md text-center leading-tight max-w-[126px] sm:max-w-[185px] node-unlocked'
           : 'absolute pointer-events-auto px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/95 dark:bg-[#151816]/95 border border-[#DCD7CD] dark:border-[#2F3531] text-[#6B706B] dark:text-[#8E958F] text-[10px] sm:text-xs font-mono font-bold text-center whitespace-nowrap shadow-sm';
         card.textContent = unlocked ? '✓ ' + c.label : `🔒 ${conceptWord} #${idx + 1}`;
         container.appendChild(card);
@@ -927,7 +944,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.disabled = false;
     }
 
-    // Voice scoring: heavily penalizes robotic SAPI Desktop voices, always prioritizes natural/online/google female voices
     function getBestVoice(langCode) {
       const voices = (window.speechSynthesis && window.speechSynthesis.getVoices().length)
         ? window.speechSynthesis.getVoices()
@@ -942,41 +958,29 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         const score = v => {
           let s = 0;
           const n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase();
-          // Never pick robotic SAPI5 Desktop voices if modern ones exist
           if (n.includes('desktop') || n.includes('sapi')) s -= 600;
           if (n.includes('natural') || n.includes('online') || n.includes('neural')) s += 500;
           if (n.includes('google')) s += 400;
-          // Natural female voice names
-          if (n.includes('zofia') || n.includes('agnieszka') || n.includes('paulina') || n.includes('jenny') || n.includes('aria') || n.includes('female')) {
-            s += 60;
-          }
-          // Male penalties
-          if (n.includes('marek') || n.includes('adam') || n.includes('david') || (n.includes('male') && !n.includes('female'))) {
-            s -= 80;
-          }
+          if (n.includes('zofia') || n.includes('agnieszka') || n.includes('paulina') || n.includes('jenny') || n.includes('aria') || n.includes('female')) s += 60;
+          if (n.includes('marek') || n.includes('adam') || n.includes('david') || (n.includes('male') && !n.includes('female'))) s -= 80;
           return s;
         };
         return score(b) - score(a);
       });
-
       return matching[0];
     }
 
     function speakText(text) {
       if (!text || !window.speechSynthesis || !partnerVoiceEnabled) return;
       window.speechSynthesis.cancel();
-
-      // If voices array hasn't finished loading in browser, wait 180ms and retry
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) {
         setTimeout(() => speakText(text), 180);
         return;
       }
-
       const u = new SpeechSynthesisUtterance(text);
       const langCode = getCurrentLang();
       u.lang = LOCALE_MAP[langCode] || 'en-US';
-
       const best = getBestVoice(langCode);
       if (best) u.voice = best;
       u.rate = 1.0;
@@ -1139,7 +1143,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       document.getElementById('constellationBox').classList.add('ring-2', 'ring-rose-500/60', 'border-rose-500');
       const btn = document.getElementById('btnRecordToggle');
-      btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm animate-pulse';
+      btn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm animate-pulse';
       document.getElementById('btnRecordLabel').textContent = '● ' + dict().st_stop_voice;
       startTimers();
     }
@@ -1157,7 +1161,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('constellationBox').classList.remove('ring-2', 'ring-rose-500/60', 'border-rose-500');
 
       const btn = document.getElementById('btnRecordToggle');
-      btn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm';
+      btn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0D0F0E] font-bold text-sm transition shadow-sm';
       document.getElementById('btnRecordLabel').textContent = dict().st_start_voice;
     }
 
@@ -1166,8 +1170,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(50, Math.floor(rect.height * dpr));
+      canvas.width = Math.max(260, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(44, Math.floor(rect.height * dpr));
       canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -1183,7 +1187,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       ctx.clearRect(0, 0, w, h);
 
       let rawVol = 0;
-      const bars = 48;
+      const bars = window.innerWidth < 500 ? 28 : 48;
       const bins = new Uint8Array(64);
       if (analyser && isSessionActive && !isPaused) {
         analyser.getByteFrequencyData(bins);
@@ -1609,7 +1613,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       updateTimerDisplay();
     }
 
-    window.addEventListener('resize', resizeWaveCanvas);
+    window.addEventListener('resize', () => {
+      resizeWaveCanvas();
+      if (!document.getElementById('zenWorkspace').classList.contains('hidden')) {
+        renderConstellation();
+      }
+    });
   </script>
 </body>
 </html>
