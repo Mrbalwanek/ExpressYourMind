@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .breathe-active { animation: breatheRing 4s ease-in-out infinite; }
   </style>
 </head>
-<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200 overflow-x-hidden">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/90 dark:bg-[#0D0F0E]/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2">
@@ -262,7 +262,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <script>
     lucide.createIcons();
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';

@@ -15,7 +15,6 @@ $masteredStmt = $pdo->prepare("SELECT COUNT(*) FROM knowledge_gaps WHERE user_id
 $masteredStmt->execute([$user['id']]);
 $masteredCount = (int)$masteredStmt->fetchColumn();
 
-// If on Demo account, seamlessly overlay session-specific attempts without touching public MySQL
 if (!empty($user['is_demo'])) {
     $user['xp'] += (int)($_SESSION['demo_xp_bonus'] ?? 0);
     if (!empty($_SESSION['demo_sessions'])) {
@@ -86,7 +85,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <script src="assets/js/pwa.js?v=2"></script>
+  <script src="assets/js/pwa.js?v=3"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -112,76 +111,97 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=12" defer></script>
-  <script src="assets/js/languages.js?v=12" defer></script>
+  <script src="assets/js/theme.js?v=18" defer></script>
+  <script src="assets/js/languages.js?v=18" defer></script>
 </head>
-<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
-  <!-- Mobile-Optimized Top Navbar -->
+  <!-- Clean Responsive Navbar (2 tidy rows on mobile, 1 row on desktop) -->
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
-      <a href="dashboard.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
-        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
-          <i data-lucide="mic" class="w-4 h-4"></i>
-        </span>
-        <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
-      </a>
-
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <?php if ($user['is_demo']): ?>
-          <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
-            Demo Profile
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Row 1: Brand + Theme + Language -->
+      <div class="flex items-center justify-between gap-2">
+        <a href="dashboard.php" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight shrink-0">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] flex items-center justify-center">
+            <i data-lucide="mic" class="w-4 h-4"></i>
           </span>
-        <?php endif; ?>
-
-        <button type="button" id="btnInstallPwa" onclick="installPwa()"
-                class="hidden items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-          <i data-lucide="download" class="w-3 h-3"></i>
-          <span data-languages="btn_install">Install App</span>
-        </button>
-
-        <div class="font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] font-semibold">
-          Lv.<?= $level ?> • <span class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
-        </div>
-
-        <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
-          <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
-        </button>
-
-        <a href="profile.php" title="Profile & Settings"
-           class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
-          <i data-lucide="user" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline" data-languages="nav_profile">Profile</span>
+          <span>ExpressYourMind<span class="text-[#15803D] dark:text-emerald-400">.</span></span>
         </a>
 
-        <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
-          <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
-          <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
-          <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
-          <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
+        <div class="flex items-center gap-1.5 sm:hidden">
+          <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
+                  class="w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] flex items-center justify-center text-[#5C605C] dark:text-[#9CA39D]">
+            <i id="iconMoonMob" data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+            <i id="iconSunMob" data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+          </button>
+          <div class="flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
+            <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
+            <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
+            <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
+            <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 on Mobile / Right Side on Desktop: XP + Profile + Desktop Controls + Logout -->
+      <div class="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
+        <div class="flex items-center gap-1.5">
+          <?php if ($user['is_demo']): ?>
+            <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
+              Demo Profile
+            </span>
+          <?php endif; ?>
+          <div class="font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] font-semibold">
+            Lv.<?= $level ?> • <span class="text-[#15803D] dark:text-emerald-400"><?= (int)$user['xp'] ?> XP</span>
+          </div>
         </div>
 
-        <a href="logout.php" data-languages="nav_logout"
-           class="text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2 sm:px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
-          Log out
-        </a>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnInstallPwa" onclick="installPwa()"
+                  class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+            <i data-lucide="download" class="w-3 h-3"></i>
+            <span data-languages="btn_install">Install App</span>
+          </button>
+
+          <a href="profile.php" title="Profile & Settings"
+             class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>
+            <span data-languages="nav_profile">Profile</span>
+          </a>
+
+          <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode"
+                  class="hidden sm:flex w-8 h-8 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] items-center justify-center text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition">
+            <i id="iconMoon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <i id="iconSun" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-0.5 bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] rounded-lg p-0.5">
+            <button type="button" data-lang-btn="en" onclick="setLanguage('en')">EN</button>
+            <button type="button" data-lang-btn="pl" onclick="setLanguage('pl')">PL</button>
+            <button type="button" data-lang-btn="es" onclick="setLanguage('es')">ES</button>
+            <button type="button" data-lang-btn="de" onclick="setLanguage('de')">DE</button>
+          </div>
+
+          <a href="logout.php" data-languages="nav_logout"
+             class="text-[11px] sm:text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white px-2.5 py-1 rounded-lg bg-white dark:bg-[#171A18] border border-[#E5E1D8] dark:border-[#2A2E2B] transition">
+            Log out
+          </a>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-7">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-7">
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
           <span data-languages="dash_welcome">Welcome back,</span> <?= e($user['name']) ?>
         </h1>
-        <p class="text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="dash_sub">Track how your clarity rises and your stress freezes drop over time.</p>
+        <p class="text-xs sm:text-sm text-[#5C605C] dark:text-[#9CA39D] mt-1" data-languages="dash_sub">Track how your clarity rises and your stress freezes drop over time.</p>
       </div>
       <a href="studio.php"
-         class="whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm shadow-sm transition">
+         class="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm shadow-sm transition">
         <i data-lucide="plus" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
         <span data-languages="btn_new_session">Start Practice Session</span>
       </a>
@@ -274,7 +294,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
     <!-- Chart + Gap Vault -->
     <div class="grid lg:grid-cols-12 gap-6">
 
-      <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
+      <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold" data-languages="chart_title">Confidence & Calm Curve</h2>
@@ -285,13 +305,13 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400/70"></span> <span data-languages="legend_freezes">Freezes</span></span>
           </div>
         </div>
-        <div class="h-64">
+        <div class="h-56 sm:h-64">
           <canvas id="confidenceChart"></canvas>
         </div>
       </section>
 
-      <!-- Gap Vault with Check-Off + Export All -->
-      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6 flex flex-col">
+      <!-- Mobile-friendly Gap Vault (buttons stack cleanly underneath on phones!) -->
+      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6 flex flex-col">
         <div class="flex items-start justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold" data-languages="vault_title">The Gap Vault</h2>
@@ -312,16 +332,16 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             <span data-languages="vault_empty">All caught up. Zero open gaps left!</span>
           </div>
         <?php else: ?>
-          <div class="divide-y divide-[#EFECE4] dark:divide-[#232624] overflow-y-auto max-h-64 pr-1" id="gapVaultList">
+          <div class="divide-y divide-[#EFECE4] dark:divide-[#232624] overflow-y-auto max-h-72 pr-1" id="gapVaultList">
             <?php foreach ($openGaps as $gap): ?>
-              <div id="gapRow-<?= (int)$gap['id'] ?>" class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-2.5">
-                <div>
+              <div id="gapRow-<?= (int)$gap['id'] ?>" class="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
                   <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
                     <?= e($gap['topic']) ?>
                   </span>
                   <p class="text-xs text-[#2E312E] dark:text-[#D5DAD6] mt-1.5 leading-relaxed"><?= e($gap['concept_text']) ?></p>
                 </div>
-                <div class="shrink-0 flex items-center gap-1.5">
+                <div class="shrink-0 flex items-center gap-1.5 self-end sm:self-center">
                   <button type="button" onclick="markGapDone(<?= (int)$gap['id'] ?>)" title="Mark mastered (+15 XP)"
                           class="w-7 h-7 rounded-lg bg-[#F6F4EF] dark:bg-[#1E221F] hover:bg-[#15803D] hover:text-white dark:hover:bg-emerald-500 dark:hover:text-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2F3531] flex items-center justify-center transition">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i>
@@ -340,8 +360,8 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
     </div>
 
-    <!-- Clickable Recent Practice Sessions -->
-    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-6">
+    <!-- Recent Sessions -->
+    <section class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-5 sm:p-6">
       <div class="mb-4">
         <h2 class="text-base font-bold" data-languages="recent_title">Recent Practice Sessions</h2>
         <p class="text-xs text-[#5C605C] dark:text-[#9CA39D]" data-languages="recent_sub">Click any session to inspect transcript & feedback</p>
@@ -371,11 +391,19 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       <?php endif; ?>
     </section>
 
+    <!-- Helpful Mobile Home-Screen Tip -->
+    <footer class="pt-2 pb-4 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-[#151816]/80 border border-[#E5E1D8] dark:border-[#252926] text-[11px] text-[#5C605C] dark:text-[#9CA39D]">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 shrink-0"></i>
+        <span data-languages="mobile_tip">Phone shortcut: open your browser menu (⋮ or Share) → Add to Home Screen.</span>
+      </div>
+    </footer>
+
   </main>
 
   <!-- Session Inspector Modal -->
-  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/80 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] p-6 space-y-4 shadow-2xl">
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-[#0D0F0E]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B] p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
         <div>
           <span id="modalMeta" class="text-[11px] font-mono uppercase text-[#15803D] dark:text-emerald-400 font-bold"></span>
@@ -476,9 +504,10 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
 
       if (chartInstance) chartInstance.destroy();
 
+      const isMobile = window.innerWidth < 500;
       chartInstance = new Chart(ctx, {
         data: {
-          labels: sessions.map((s, idx) => `#${idx + 1} ` + (s.topic.length > 13 ? s.topic.slice(0, 12) + '…' : s.topic)),
+          labels: sessions.map((s, idx) => isMobile ? `#${idx + 1}` : `#${idx + 1} ` + (s.topic.length > 13 ? s.topic.slice(0, 12) + '…' : s.topic)),
           datasets: [
             {
               type: 'line',
@@ -505,7 +534,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
               borderColor: isDark ? '#FB7185' : '#E11D48',
               borderWidth: 1.5,
               borderRadius: 6,
-              barThickness: 22,
+              barThickness: isMobile ? 14 : 22,
               yAxisID: 'y1',
               order: 2
             }
@@ -530,7 +559,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
             }
           },
           scales: {
-            x: { ticks: { color: tickCol, font: { size: 11 } }, grid: { display: false } },
+            x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } },
             y: { min: 0, max: 100, ticks: { color: tickCol, font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' }, grid: { color: gridCol } },
             y1: { position: 'right', min: 0, suggestedMax: 6, ticks: { stepSize: 1, color: '#FB7185', font: { family: 'JetBrains Mono', size: 10 } }, grid: { display: false } }
           }

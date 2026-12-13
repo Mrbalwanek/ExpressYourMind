@@ -169,7 +169,8 @@ const TRANSLATIONS = {
     st_model_toggle: "Show Ideal 60s Model Answer",
     st_stress_after: "How stressed do you feel now?",
     st_download_sheet: "Offline Cheat Sheet (.html)",
-    st_new_run: "Practice Again"
+    st_new_run: "Practice Again",
+    mobile_tip: "Phone shortcut: open your browser menu (⋮ or Share) → Add to Home Screen."
   },
   pl: {
     badge_wellbeing: "Dobrostan ucznia i pewność na egzaminach",
@@ -341,7 +342,8 @@ const TRANSLATIONS = {
     st_model_toggle: "Pokaż idealną odpowiedź 60s na wzór",
     st_stress_after: "Jak duży czujesz stres teraz?",
     st_download_sheet: "Ściągawka offline (.html)",
-    st_new_run: "Ćwicz ponownie"
+    st_new_run: "Ćwicz ponownie",
+    mobile_tip: "Skrót na telefon: otwórz menu przeglądarki (⋮ lub Udostępnij) → Dodaj do ekranu głównego."
   },
   es: {
     badge_wellbeing: "Bienestar Estudiantil y Confianza Oral",
@@ -513,7 +515,8 @@ const TRANSLATIONS = {
     st_model_toggle: "Ver respuesta modelo de 60s",
     st_stress_after: "¿Cómo sientes tu estrés ahora?",
     st_download_sheet: "Resumen offline (.html)",
-    st_new_run: "Practicar de nuevo"
+    st_new_run: "Practicar de nuevo",
+    mobile_tip: "Acceso en móvil: abre el menú (⋮ o Compartir) → Añadir a pantalla de inicio."
   },
   de: {
     badge_wellbeing: "Prüfungsruhe & Sicheres Auftreten",
@@ -685,7 +688,8 @@ const TRANSLATIONS = {
     st_model_toggle: "Ideale 60s-Musterantwort zeigen",
     st_stress_after: "Wie hoch ist dein Stress jetzt?",
     st_download_sheet: "Offline-Spickzettel (.html)",
-    st_new_run: "Nochmal üben"
+    st_new_run: "Nochmal üben",
+    mobile_tip: "Handy-App: Browser-Menü (⋮ oder Teilen) öffnen → Zum Startbildschirm hinzufügen."
   }
 };
 
