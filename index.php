@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExpressYourMind — Calm Oral & Exam Confidence</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <script src="assets/js/pwa.js?v=2"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {

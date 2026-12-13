@@ -86,7 +86,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — ExpressYourMind</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <script src="assets/js/pwa.js?v=2"></script>
   <meta name="theme-color" content="#15803D" />
   <script>
     if (localStorage.getItem('eym_theme') === 'dark') {
@@ -402,27 +402,6 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
     const sessions = <?= json_encode($sessions, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?> || [];
     const openGapsData = <?= json_encode($openGaps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?> || [];
     let chartInstance = null;
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('btnInstallPwa');
-      if (btn) {
-        btn.classList.remove('hidden');
-        btn.classList.add('inline-flex');
-      }
-    });
-    async function installPwa() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('btnInstallPwa').classList.add('hidden');
-    }
 
     function openSessionModal(id) {
       const s = sessions.find(x => Number(x.id) === Number(id));
