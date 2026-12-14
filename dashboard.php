@@ -65,13 +65,16 @@ foreach ($sessions as $s) {
     $activeDays[substr($s['created_at'], 0, 10)] = true;
 }
 $weekDots = [];
-for ($i = 6; $i >= 0; $i--) {
-    $ts = strtotime("-{$i} days");
+$mondayTs = strtotime('-' . (date('N') - 1) . ' days');
+$todayStr = date('Y-m-d');
+for ($i = 0; $i < 7; $i++) {
+    $ts = strtotime("+{$i} days", $mondayTs);
     $d = date('Y-m-d', $ts);
     $weekDots[] = [
+        'idx' => $i,
         'label' => strtoupper(substr(date('D', $ts), 0, 1)),
         'active' => isset($activeDays[$d]),
-        'today' => $i === 0
+        'today' => $d === $todayStr
     ];
 }
 
@@ -256,7 +259,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           <span class="text-[11px] text-[#6B706B] dark:text-[#8E958F]"><span data-languages="last_7">Last 7 days</span> • <?= (int)$totalResets ?> <span data-languages="resets_word">resets</span></span>
           <div class="flex items-center gap-1">
             <?php foreach ($weekDots as $dot): ?>
-              <span title="<?= $dot['label'] ?>"
+              <span data-week-idx="<?= $dot['idx'] ?>" title="<?= $dot['label'] ?>"
                     class="w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-[#161816] dark:bg-emerald-500 text-white dark:text-[#0D0F0E]' : ($dot['today'] ? 'border border-[#161816] dark:border-emerald-400 text-[#161816] dark:text-emerald-400' : 'bg-[#F0EDE5] dark:bg-[#232624] text-[#8A8E8A] dark:text-[#686E69]') ?>">
                 <?= $dot['label'] ?>
               </span>

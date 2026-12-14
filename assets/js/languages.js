@@ -176,7 +176,8 @@ const TRANSLATIONS = {
     st_err_mic: "Microphone access was denied. Switch to Typed Mode!",
     st_err_stt_browser: "This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.",
     st_time_up: "Time is up! Click Finish & Diagnose to see your report.",
-    st_rec_duration: "Recorded"
+    st_rec_duration: "Recorded",
+    week_days: ["M", "T", "W", "T", "F", "S", "S"]
   },
   pl: {
     badge_wellbeing: "Dobrostan ucznia i pewność na egzaminach",
@@ -355,7 +356,8 @@ const TRANSLATIONS = {
     st_err_mic: "Brak dostępu do mikrofonu. Przełącz się na tryb Pisanie!",
     st_err_stt_browser: "Ta przeglądarka (np. Brave/Firefox) blokuje napisy z mikrofonu na żywo. Dźwięk nadal się nagrywa — do napisów na żywo użyj Chrome lub dopisz poniżej.",
     st_time_up: "Czas minął! Kliknij Zakończ i oceń, żeby zobaczyć raport.",
-    st_rec_duration: "Nagrano"
+    st_rec_duration: "Nagrano",
+    week_days: ["P", "W", "Ś", "C", "P", "S", "N"]
   },
   es: {
     badge_wellbeing: "Bienestar Estudiantil y Confianza Oral",
@@ -534,7 +536,8 @@ const TRANSLATIONS = {
     st_err_mic: "Micrófono bloqueado. Cambia al modo Escrito.",
     st_err_stt_browser: "Este navegador (p. ej. Brave/Firefox) bloquea transcripción en vivo. Usa Chrome para texto en vivo o escribe abajo.",
     st_time_up: "¡Tiempo terminado! Pulsa Finalizar y diagnosticar.",
-    st_rec_duration: "Grabado"
+    st_rec_duration: "Grabado",
+    week_days: ["L", "M", "X", "J", "V", "S", "D"]
   },
   de: {
     badge_wellbeing: "Prüfungsruhe & Sicheres Auftreten",
@@ -713,7 +716,8 @@ const TRANSLATIONS = {
     st_err_mic: "Mikrofon blockiert. Wechsle zum Schreib-Modus!",
     st_err_stt_browser: "Dieser Browser (z.B. Brave/Firefox) blockiert Live-Sprachtext. Nutze Chrome oder schreibe unten.",
     st_time_up: "Zeit abgelaufen! Klicke auf Beenden & Bewerten.",
-    st_rec_duration: "Aufgenommen"
+    st_rec_duration: "Aufgenommen",
+    week_days: ["M", "D", "M", "D", "F", "S", "S"]
   }
 };
 
@@ -759,6 +763,12 @@ function applyTranslations() {
       ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold bg-[#161816] text-[#F6F4EF] dark:bg-[#F3F4F2] dark:text-[#0D0F0E] transition'
       : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition';
   });
+  if (Array.isArray(dict.week_days)) {
+    document.querySelectorAll('[data-week-idx]').forEach(el => {
+      const idx = Number(el.getAttribute('data-week-idx'));
+      if (dict.week_days[idx]) el.textContent = dict.week_days[idx];
+    });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', applyTranslations);

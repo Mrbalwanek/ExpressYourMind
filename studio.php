@@ -271,11 +271,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       </div>
 
       <!-- Brave / Unsupported Speech-to-Text Notice -->
-      <div id="sttNoticeBanner" class="hidden rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 px-4 py-2.5 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
-        <i data-lucide="info" class="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400"></i>
-        <span data-languages="st_err_stt_browser">This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.</span>
-      </div>
-
       <div class="grid lg:grid-cols-12 gap-5">
 
         <!-- LEFT: Living Constellation -->
@@ -358,6 +353,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               <textarea id="explanationInput" rows="5" data-languages-ph="st_transcript_ph"
                         placeholder="Speak into your mic or start typing here..."
                         class="flex-1 min-h-[115px] w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
+            </div>
+            <div id="sttNoticeBanner" class="hidden rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 px-4 py-2.5 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
+              <i data-lucide="info" class="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400"></i>
+              <span data-languages="st_err_stt_browser">This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.</span>
             </div>
           </div>
 
@@ -807,6 +806,10 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       }
 
       hasStartedRun = false;
+      if (!isSample) {
+        expBox.value = '';
+        committedTranscript = '';
+      }
       isSessionActive = false;
       manualPausedAt = 0;
       elapsedSec = 0;
@@ -1187,7 +1190,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           if (isB) document.getElementById('sttNoticeBanner').classList.remove('hidden');
         }).catch(() => {});
       }
-
+      
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         recognition = new SpeechRec();
