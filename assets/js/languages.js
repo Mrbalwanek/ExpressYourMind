@@ -25,7 +25,7 @@ const TRANSLATIONS = {
     nav_logout: "Log out",
     nav_profile: "Profile",
     btn_install: "Install App",
-    demo_badge: "Demo Profile",
+    demo_badge: "Demo",
     dash_welcome: "Welcome back,",
     dash_sub: "Track how your clarity rises and your stress freezes drop over time.",
     btn_new_session: "Start Practice Session",
@@ -58,6 +58,7 @@ const TRANSLATIONS = {
     recent_empty: "No sessions yet. Start your first 60-second explanation!",
     modal_transcript: "Your Explanation",
     modal_model: "Ideal Model Answer",
+    mobile_tip: "Phone shortcut: open your browser menu (⋮ or Share) → Add to Home Screen.",
     prof_title: "Account & Profile",
     prof_sub: "Manage your display name, security, and exported study data.",
     prof_export: "Export My Data (.json)",
@@ -107,8 +108,8 @@ const TRANSLATIONS = {
     st_back: "Back to Dashboard",
     st_title: "Practice Studio",
     st_sub: "Explain freely or practice Q&A with your AI Partner. Watch concepts light up live.",
-    st_topic_label: "What topic are you practicing?",
-    st_topic_ph: "e.g., Photosynthesis, World War I, Binary Search...",
+    st_topic_label: "Topic (optional if uploading a photo or notes)",
+    st_topic_ph: "e.g., Photosynthesis, or 'Vocabulary from photo'...",
     st_notes_toggle: "Add class notes or textbook photo (optional)",
     st_notes_ph: "Paste key notes here so AI checks you against your exact class material...",
     st_photo_label: "Or upload a notebook / textbook photo:",
@@ -130,14 +131,14 @@ const TRANSLATIONS = {
     st_edit_setup: "Change Topic",
     st_start_voice: "Start Speaking",
     st_stop_voice: "Stop Mic",
-    st_start_typed: "Start 60s Typed Run",
+    st_start_typed: "Start 90s Typed Run",
     st_panic_btn: "Panic Reset (15s)",
     st_finish_btn: "Finish & Diagnose",
     st_partner_title: "AI Study Partner",
     st_ask_partner: "Ask Next / Guide Me",
     st_partner_welcome: "Press Start Speaking (or Ask Next) and explain in your own words — watch the hidden nodes unlock!",
     st_transcript_label: "Live explanation (editable before diagnosis):",
-    st_transcript_ph: "Speak into your mic or type here...",
+    st_transcript_ph: "Speak into your mic or start typing here...",
     st_freeze_alert: "Freeze detected — take a calm breath or ask your Partner for a nudge.",
     st_unlocked_lbl: "Unlocked:",
     st_freezes_lbl: "Freezes:",
@@ -170,7 +171,12 @@ const TRANSLATIONS = {
     st_stress_after: "How stressed do you feel now?",
     st_download_sheet: "Offline Cheat Sheet (.html)",
     st_new_run: "Practice Again",
-    mobile_tip: "Phone shortcut: open your browser menu (⋮ or Share) → Add to Home Screen."
+    st_err_topic: "Please enter a topic or upload a photo/notes first.",
+    st_err_more: "Please add at least a few sentences below before diagnosing.",
+    st_err_mic: "Microphone access was denied. Switch to Typed Mode!",
+    st_err_stt_browser: "This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.",
+    st_time_up: "Time is up! Click Finish & Diagnose to see your report.",
+    st_rec_duration: "Recorded"
   },
   pl: {
     badge_wellbeing: "Dobrostan ucznia i pewność na egzaminach",
@@ -198,7 +204,7 @@ const TRANSLATIONS = {
     nav_logout: "Wyloguj",
     nav_profile: "Profil",
     btn_install: "Zainstaluj",
-    demo_badge: "Profil Demo",
+    demo_badge: "Demo",
     dash_welcome: "Witaj ponownie,",
     dash_sub: "Obserwuj, jak rośnie jasność wypowiedzi i spadają zacięcia ze stresu.",
     btn_new_session: "Nowa sesja ćwiczeń",
@@ -231,6 +237,7 @@ const TRANSLATIONS = {
     recent_empty: "Brak sesji. Rozpocznij swoją pierwszą 60-sekundową próbę!",
     modal_transcript: "Twoja wypowiedź",
     modal_model: "Idealna odpowiedź na wzór",
+    mobile_tip: "Skrót na telefon: otwórz menu przeglądarki (⋮ lub Udostępnij) → Dodaj do ekranu głównego.",
     prof_title: "Konto i Profil",
     prof_sub: "Zmień swoją nazwę, hasło albo pobierz lub usuń zapisane dane.",
     prof_export: "Pobierz moje dane (.json)",
@@ -280,8 +287,8 @@ const TRANSLATIONS = {
     st_back: "Wróć do Panelu",
     st_title: "Studio Ćwiczeń",
     st_sub: "Tłumacz swobodnie lub w trybie pytań od AI. Obserwuj, jak pojęcia odkrywają się od Twoich słów.",
-    st_topic_label: "Jaki temat dzisiaj ćwiczysz?",
-    st_topic_ph: "np. Lalka, Fotosynteza, Powstanie Styczniowe, Binary Search...",
+    st_topic_label: "Temat (opcjonalny, jeśli wrzucasz zdjęcie lub notatki)",
+    st_topic_ph: "np. Lalka, Fotosynteza, lub 'Słówka ze zdjęcia'...",
     st_notes_toggle: "Dodaj własne notatki lub zdjęcie z zeszytu (opcjonalnie)",
     st_notes_ph: "Wklej tu notatki z lekcji, żeby AI sprawdziło Cię pod kątem wymagań nauczyciela...",
     st_photo_label: "Lub wrzuć zdjęcie strony z zeszytu / podręcznika:",
@@ -303,14 +310,14 @@ const TRANSLATIONS = {
     st_edit_setup: "Zmień temat",
     st_start_voice: "Zacznij mówić",
     st_stop_voice: "Zatrzymaj",
-    st_start_typed: "Start 60s pisania",
+    st_start_typed: "Start 90s pisania",
     st_panic_btn: "Panic Reset (15s)",
     st_finish_btn: "Zakończ i oceń",
     st_partner_title: "AI Partner Rozmowy",
     st_ask_partner: "Zapytaj mnie / Co dalej?",
     st_partner_welcome: "Kliknij Zacznij mówić (albo Zapytaj mnie) i tłumacz własnymi słowami — ukryte pojęcia odblokują się same!",
     st_transcript_label: "Twoja wypowiedź (możesz dopisać lub poprawić):",
-    st_transcript_ph: "Mów do mikrofonu albo wpisz tutaj...",
+    st_transcript_ph: "Mów do mikrofonu albo zacznij pisać tutaj...",
     st_freeze_alert: "Wykryto zacięcie — weź oddech albo poproś Partnera o podpowiedź.",
     st_unlocked_lbl: "Odkryte:",
     st_freezes_lbl: "Zacięcia:",
@@ -343,7 +350,12 @@ const TRANSLATIONS = {
     st_stress_after: "Jak duży czujesz stres teraz?",
     st_download_sheet: "Ściągawka offline (.html)",
     st_new_run: "Ćwicz ponownie",
-    mobile_tip: "Skrót na telefon: otwórz menu przeglądarki (⋮ lub Udostępnij) → Dodaj do ekranu głównego."
+    st_err_topic: "Wpisz temat lub dodaj najpierw zdjęcie / notatki.",
+    st_err_more: "Dopisz proszę przynajmniej kilka zdań poniżej przed oceną.",
+    st_err_mic: "Brak dostępu do mikrofonu. Przełącz się na tryb Pisanie!",
+    st_err_stt_browser: "Ta przeglądarka (np. Brave/Firefox) blokuje napisy z mikrofonu na żywo. Dźwięk nadal się nagrywa — do napisów na żywo użyj Chrome lub dopisz poniżej.",
+    st_time_up: "Czas minął! Kliknij Zakończ i oceń, żeby zobaczyć raport.",
+    st_rec_duration: "Nagrano"
   },
   es: {
     badge_wellbeing: "Bienestar Estudiantil y Confianza Oral",
@@ -371,7 +383,7 @@ const TRANSLATIONS = {
     nav_logout: "Salir",
     nav_profile: "Perfil",
     btn_install: "Instalar App",
-    demo_badge: "Perfil Demo",
+    demo_badge: "Demo",
     dash_welcome: "Bienvenido,",
     dash_sub: "Mira cómo sube tu claridad y bajan los bloqueos por estrés.",
     btn_new_session: "Nueva sesión",
@@ -404,6 +416,7 @@ const TRANSLATIONS = {
     recent_empty: "Aún no hay sesiones. ¡Empieza tu primera práctica!",
     modal_transcript: "Tu explicación",
     modal_model: "Respuesta modelo",
+    mobile_tip: "Acceso en móvil: abre el menú (⋮ o Compartir) → Añadir a pantalla de inicio.",
     prof_title: "Cuenta y Perfil",
     prof_sub: "Administra tu nombre, contraseña y datos exportados.",
     prof_export: "Exportar datos (.json)",
@@ -453,8 +466,8 @@ const TRANSLATIONS = {
     st_back: "Volver al Panel",
     st_title: "Estudio de Práctica",
     st_sub: "Explica libremente o en modo preguntas con tu Compañero IA.",
-    st_topic_label: "¿Qué tema vas a practicar?",
-    st_topic_ph: "ej. Fotosíntesis, Primera Guerra Mundial...",
+    st_topic_label: "Tema (opcional si subes foto o apuntes)",
+    st_topic_ph: "ej. Fotosíntesis, o 'Vocabulario de la foto'...",
     st_notes_toggle: "Añadir apuntes o foto del cuaderno (opcional)",
     st_notes_ph: "Pega tus apuntes aquí...",
     st_photo_label: "O sube una foto del libro / cuaderno:",
@@ -476,14 +489,14 @@ const TRANSLATIONS = {
     st_edit_setup: "Cambiar tema",
     st_start_voice: "Empezar a hablar",
     st_stop_voice: "Detener",
-    st_start_typed: "Iniciar 60s escrito",
+    st_start_typed: "Iniciar 90s escrito",
     st_panic_btn: "Panic Reset (15s)",
     st_finish_btn: "Finalizar y diagnosticar",
     st_partner_title: "Compañero IA",
     st_ask_partner: "Siguiente pregunta",
     st_partner_welcome: "Pulsa Empezar a hablar (o Siguiente pregunta) y explica con tus palabras.",
     st_transcript_label: "Tu explicación en vivo:",
-    st_transcript_ph: "Habla o escribe aquí...",
+    st_transcript_ph: "Habla o empieza a escribir aquí...",
     st_freeze_alert: "Bloqueo detectado — respira o pide una pista al Compañero.",
     st_unlocked_lbl: "Descubiertos:",
     st_freezes_lbl: "Bloqueos:",
@@ -516,7 +529,12 @@ const TRANSLATIONS = {
     st_stress_after: "¿Cómo sientes tu estrés ahora?",
     st_download_sheet: "Resumen offline (.html)",
     st_new_run: "Practicar de nuevo",
-    mobile_tip: "Acceso en móvil: abre el menú (⋮ o Compartir) → Añadir a pantalla de inicio."
+    st_err_topic: "Escribe un tema o sube una foto primero.",
+    st_err_more: "Por favor escribe algunas frases antes de diagnosticar.",
+    st_err_mic: "Micrófono bloqueado. Cambia al modo Escrito.",
+    st_err_stt_browser: "Este navegador (p. ej. Brave/Firefox) bloquea transcripción en vivo. Usa Chrome para texto en vivo o escribe abajo.",
+    st_time_up: "¡Tiempo terminado! Pulsa Finalizar y diagnosticar.",
+    st_rec_duration: "Grabado"
   },
   de: {
     badge_wellbeing: "Prüfungsruhe & Sicheres Auftreten",
@@ -544,7 +562,7 @@ const TRANSLATIONS = {
     nav_logout: "Abmelden",
     nav_profile: "Profil",
     btn_install: "App installieren",
-    demo_badge: "Demo-Profil",
+    demo_badge: "Demo",
     dash_welcome: "Willkommen zurück,",
     dash_sub: "Verfolge, wie deine Klarheit steigt und Blockaden abnehmen.",
     btn_new_session: "Neue Übung starten",
@@ -577,6 +595,7 @@ const TRANSLATIONS = {
     recent_empty: "Noch keine Übungen. Starte deinen ersten Durchlauf!",
     modal_transcript: "Deine Erklärung",
     modal_model: "Musterantwort",
+    mobile_tip: "Handy-App: Browser-Menü (⋮ oder Teilen) öffnen → Zum Startbildschirm hinzufügen.",
     prof_title: "Konto & Profil",
     prof_sub: "Verwalte Namen, Passwort und exportierte Lerndaten.",
     prof_export: "Daten exportieren (.json)",
@@ -626,8 +645,8 @@ const TRANSLATIONS = {
     st_back: "Zurück zum Dashboard",
     st_title: "Übungs-Studio",
     st_sub: "Frei erklären oder im Frage-Antwort-Modus mit deinem KI-Partner üben.",
-    st_topic_label: "Welches Thema übst du?",
-    st_topic_ph: "z. B. Photosynthese, Binäre Suche...",
+    st_topic_label: "Thema (optional bei Foto oder Notizen)",
+    st_topic_ph: "z. B. Photosynthese oder 'Vokabeln vom Foto'...",
     st_notes_toggle: "Notizen oder Heft-Foto hinzufügen (optional)",
     st_notes_ph: "Füge hier deine Notizen ein...",
     st_photo_label: "Oder lade ein Foto aus dem Heft hoch:",
@@ -649,7 +668,7 @@ const TRANSLATIONS = {
     st_edit_setup: "Thema ändern",
     st_start_voice: "Aufnahme starten",
     st_stop_voice: "Stoppen",
-    st_start_typed: "60s Schreiben starten",
+    st_start_typed: "90s Schreiben starten",
     st_panic_btn: "Panic Reset (15s)",
     st_finish_btn: "Beenden & Bewerten",
     st_partner_title: "KI-Lernpartner",
@@ -689,7 +708,12 @@ const TRANSLATIONS = {
     st_stress_after: "Wie hoch ist dein Stress jetzt?",
     st_download_sheet: "Offline-Spickzettel (.html)",
     st_new_run: "Nochmal üben",
-    mobile_tip: "Handy-App: Browser-Menü (⋮ oder Teilen) öffnen → Zum Startbildschirm hinzufügen."
+    st_err_topic: "Bitte gib zuerst ein Thema ein oder lade ein Foto hoch.",
+    st_err_more: "Bitte füge noch ein paar Sätze hinzu, bevor du auswertest.",
+    st_err_mic: "Mikrofon blockiert. Wechsle zum Schreib-Modus!",
+    st_err_stt_browser: "Dieser Browser (z.B. Brave/Firefox) blockiert Live-Sprachtext. Nutze Chrome oder schreibe unten.",
+    st_time_up: "Zeit abgelaufen! Klicke auf Beenden & Bewerten.",
+    st_rec_duration: "Aufgenommen"
   }
 };
 
@@ -725,14 +749,15 @@ function applyTranslations() {
     if (dict[key]) el.placeholder = dict[key];
   });
 
+  document.querySelectorAll('[data-lang-select]').forEach(sel => {
+    sel.value = lang;
+  });
+
   document.querySelectorAll('[data-lang-btn]').forEach(btn => {
     const isActive = btn.getAttribute('data-lang-btn') === lang;
     btn.className = isActive
       ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold bg-[#161816] text-[#F6F4EF] dark:bg-[#F3F4F2] dark:text-[#0D0F0E] transition'
       : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition';
-  });
-  document.querySelectorAll('[data-lang-select]').forEach(sel => {
-    sel.value = lang;
   });
 }
 

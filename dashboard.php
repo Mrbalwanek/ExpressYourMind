@@ -144,7 +144,7 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
       </div>
 
       <!-- Mobile Row 2 / Desktop Right -->
-      <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#1E221F]">
         <div class="flex items-center gap-1.5">
           <?php if ($user['is_demo']): ?>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" data-languages="demo_badge">
