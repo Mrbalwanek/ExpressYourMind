@@ -114,16 +114,19 @@ foreach ($allSessions as $s) {
 }
 
 $weekDots = [];
-$mondayTs = strtotime('-' . (date('N') - 1) . ' days');
-$todayStr = date('Y-m-d');
-for ($i = 0; $i < 7; $i++) {
-    $ts = strtotime("+{$i} days", $mondayTs);
+$plDays = ['P', 'W', 'Ś', 'C', 'P', 'S', 'N'];
+$enDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+for ($i = 6; $i >= 0; $i--) {
+    $ts = strtotime("-{$i} days");
     $d = date('Y-m-d', $ts);
+    $dayNum = (int)date('N', $ts) - 1; // 0=Pn, 1=Wt, ..., 6=Nd
     $weekDots[] = [
-        'idx' => $i,
-        'label' => strtoupper(substr(date('D', $ts), 0, 1)),
+        'day_num' => $dayNum,
+        'label_pl' => $plDays[$dayNum],
+        'date_str' => $d,
         'active' => isset($activeDays[$d]),
-        'today' => $d === $todayStr
+        'today' => ($i === 0)
     ];
 }
 $practicedToday = isset($activeDays[date('Y-m-d')]);
@@ -346,8 +349,9 @@ $badges = [
           </div>
           <div class="flex items-center justify-between gap-1.5">
             <?php foreach ($weekDots as $dot): ?>
-              <span data-week-idx="<?= $dot['idx'] ?>" class="w-7 h-7 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-orange-500 text-white shadow-sm' : ($dot['today'] ? 'border border-orange-400 text-orange-600 dark:text-orange-300' : 'bg-white/70 dark:bg-[#151816]/70 text-[#8A8E8A]') ?>">
-                <?= $dot['label'] ?>
+              <span data-day-num="<?= $dot['day_num'] ?>" title="<?= $dot['date_str'] ?>"
+                    class="w-7 h-7 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-orange-500 text-white shadow-sm' : ($dot['today'] ? 'border border-orange-400 text-orange-600 dark:text-orange-300' : 'bg-white/70 dark:bg-[#151816]/70 text-[#8A8E8A]') ?>">
+                <?= $dot['label_pl'] ?>
               </span>
             <?php endforeach; ?>
           </div>

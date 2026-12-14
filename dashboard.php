@@ -65,16 +65,19 @@ foreach ($sessions as $s) {
     $activeDays[substr($s['created_at'], 0, 10)] = true;
 }
 $weekDots = [];
-$mondayTs = strtotime('-' . (date('N') - 1) . ' days');
-$todayStr = date('Y-m-d');
-for ($i = 0; $i < 7; $i++) {
-    $ts = strtotime("+{$i} days", $mondayTs);
+$plDays = ['P', 'W', 'Ś', 'C', 'P', 'S', 'N'];
+$enDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+for ($i = 6; $i >= 0; $i--) {
+    $ts = strtotime("-{$i} days");
     $d = date('Y-m-d', $ts);
+    $dayNum = (int)date('N', $ts) - 1; // 0=Pn, 1=Wt, ..., 6=Nd
     $weekDots[] = [
-        'idx' => $i,
-        'label' => strtoupper(substr(date('D', $ts), 0, 1)),
+        'day_num' => $dayNum,
+        'label_pl' => $plDays[$dayNum],
+        'date_str' => $d,
         'active' => isset($activeDays[$d]),
-        'today' => $d === $todayStr
+        'today' => ($i === 0)
     ];
 }
 
@@ -259,9 +262,9 @@ $level = max(1, (int)floor($user['xp'] / 100) + 1);
           <span class="text-[11px] text-[#6B706B] dark:text-[#8E958F]"><span data-languages="last_7">Last 7 days</span> • <?= (int)$totalResets ?> <span data-languages="resets_word">resets</span></span>
           <div class="flex items-center gap-1">
             <?php foreach ($weekDots as $dot): ?>
-              <span data-week-idx="<?= $dot['idx'] ?>" title="<?= $dot['label'] ?>"
+              <span data-day-num="<?= $dot['day_num'] ?>" title="<?= $dot['date_str'] ?>"
                     class="w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-[#161816] dark:bg-emerald-500 text-white dark:text-[#0D0F0E]' : ($dot['today'] ? 'border border-[#161816] dark:border-emerald-400 text-[#161816] dark:text-emerald-400' : 'bg-[#F0EDE5] dark:bg-[#232624] text-[#8A8E8A] dark:text-[#686E69]') ?>">
-                <?= $dot['label'] ?>
+                <?= $dot['label_pl'] ?>
               </span>
             <?php endforeach; ?>
           </div>
