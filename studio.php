@@ -37,8 +37,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets/js/theme.js?v=21" defer></script>
-  <script src="assets/js/languages.js?v=21" defer></script>
+  <script src="assets/js/theme.js?v=22" defer></script>
+  <script src="assets/js/languages.js?v=22" defer></script>
   <style>
     @keyframes calmPulse {
       0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -60,7 +60,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 <body class="bg-[#F6F4EF] dark:bg-[#0D0F0E] text-[#161816] dark:text-[#F3F4F2] font-sans min-h-screen flex flex-col antialiased overflow-x-hidden transition-colors duration-200">
 
   <header class="border-b border-[#E5E1D8] dark:border-[#232624] bg-[#F6F4EF]/95 dark:bg-[#0D0F0E]/95 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 min-h-14 flex items-center justify-between gap-2">
       <a href="dashboard.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition shrink-0">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
         <span data-languages="st_back">Back to Dashboard</span>
@@ -93,7 +93,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-6">
 
-    <!-- Step 1: Pre-Session Setup -->
+    <!-- Step 1: Setup -->
     <section id="setupCard" class="space-y-4 sm:space-y-5">
       <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-languages="st_title">Practice Studio</h1>
@@ -105,11 +105,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-6 space-y-5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-[#5C605C] dark:text-[#9CA39D] mb-2" data-languages="st_topic_label">
-            What topic are you practicing?
+            Topic (optional if uploading a photo or notes)
           </label>
           <input type="text" id="topicInput" value="<?= e($preTopic) ?>"
                  data-languages-ph="st_topic_ph"
-                 placeholder="e.g., Photosynthesis, World War I, Binary Search (or attach photo below)..."
+                 placeholder="e.g., Photosynthesis, or 'Vocabulary from photo'..."
                  class="w-full px-3.5 sm:px-4 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-sm sm:text-base font-semibold focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition" />
 
           <div class="flex flex-wrap gap-1.5 sm:gap-2 mt-2.5">
@@ -235,7 +235,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     <!-- Step 2: ZEN FOCUS STUDIO -->
     <section id="zenWorkspace" class="hidden space-y-4 sm:space-y-5">
 
-      <!-- Slim Mobile-Safe Zen Top Bar (Panic Reset moved right above Finish!) -->
+      <!-- Slim Mobile-Friendly Zen Header (Panic Reset moved below near Finish!) -->
       <div class="rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 min-w-0">
           <button type="button" onclick="exitZenStudio()" class="text-xs font-semibold text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white inline-flex items-center gap-1 shrink-0">
@@ -244,20 +244,21 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           </button>
           <span class="text-[#DCD7CD] dark:text-[#2A2E2B]">|</span>
           <span id="zenTopicTitle" class="font-bold text-xs sm:text-sm truncate max-w-[140px] sm:max-w-[260px]"></span>
-          <span id="zenStyleBadge" class="hidden md:inline-block text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0"></span>
+          <span id="zenStyleBadge" class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0"></span>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="font-mono text-lg sm:text-xl font-bold" id="timerDisplay">00:00</div>
-          <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+        <div class="flex items-center gap-2">
+          <div class="font-mono text-base sm:text-xl font-bold" id="timerDisplay">00:00</div>
+          <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 sm:py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
             <span data-languages="st_unlocked_lbl">Unlocked:</span> <strong id="unlockedCountEl" class="text-[#15803D] dark:text-emerald-400">0/5</strong>
           </span>
-          <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
+          <span class="text-[11px] sm:text-xs font-mono px-2 py-0.5 sm:py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">
             <span data-languages="st_freezes_lbl">Freezes:</span> <strong id="freezeCountEl" class="text-rose-600 dark:text-rose-400">0</strong>
           </span>
         </div>
       </div>
 
+      <!-- Freeze Alert -->
       <div id="freezeAlertBanner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
@@ -267,6 +268,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           <button type="button" onclick="askPartnerQuestion()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#151816] border border-amber-300 dark:border-amber-700" data-languages="st_ask_partner_btn">Ask Partner</button>
           <button type="button" onclick="openPanicReset()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white" data-languages="st_reset_short">15s Reset</button>
         </div>
+      </div>
+
+      <!-- Brave / Unsupported Speech-to-Text Notice -->
+      <div id="sttNoticeBanner" class="hidden rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 px-4 py-2.5 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400"></i>
+        <span data-languages="st_err_stt_browser">This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.</span>
       </div>
 
       <div class="grid lg:grid-cols-12 gap-5">
@@ -289,15 +296,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <svg id="constellationSvg" viewBox="0 0 600 340" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
 
             <div id="centerHub" style="left: 50%; top: 46%; transform: translate(-50%, -50%);"
-                 class="absolute z-20 px-3.5 sm:px-5 py-2 sm:py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-xs sm:text-sm shadow-lg text-center max-w-[140px] sm:max-w-[200px] truncate transition-transform duration-75">
+                 class="absolute z-20 px-3.5 sm:px-5 py-2 sm:py-3 rounded-2xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-extrabold text-xs sm:text-sm shadow-lg text-center max-w-[145px] sm:max-w-[200px] truncate transition-transform duration-75">
               Topic
             </div>
 
             <div id="constellationNodes" class="absolute inset-0 z-20 pointer-events-none"></div>
-          </div>
-
-          <div id="voiceBrowserNotice" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3.5 py-2 text-[11px] text-amber-800 dark:text-amber-200 text-center">
-            Live speech-to-text is blocked by this browser (e.g. Brave/Firefox). Your audio is still recording — type short bullet notes or use Chrome for live captions!
           </div>
 
           <div id="voicePanel" class="flex flex-wrap items-center justify-center gap-3">
@@ -308,17 +311,16 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             </button>
           </div>
 
-          <div id="typedControls" class="hidden flex flex-col items-center gap-1.5">
-            <button type="button" onclick="startTypedSession()" id="btnTypedStart"
+          <div id="typedControls" class="hidden flex justify-center">
+            <button type="button" onclick="startTypedSession()"
                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#161816] dark:bg-[#F3F4F2] text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-sm transition">
               <i data-lucide="play" class="w-4 h-4"></i>
-              <span data-languages="st_start_typed">Start Typing Session</span>
+              <span data-languages="st_start_typed">Start 90s Typed Run</span>
             </button>
-            <span class="text-[11px] text-[#6B706B] dark:text-[#8E958F]">Or simply start typing below — timer starts automatically!</span>
           </div>
         </div>
 
-        <!-- RIGHT: AI Study Partner + Panic Reset right above Finish -->
+        <!-- RIGHT: AI Study Partner + Panic Reset + Finish -->
         <div class="lg:col-span-5 min-w-0 rounded-2xl bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#252926] p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-3 flex-1 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#232624] pb-3">
@@ -327,6 +329,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
                   <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                 </span>
                 <span data-languages="st_partner_title">AI Study Partner</span>
+                <span id="qaCountBadge" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FAF9F6] dark:bg-[#1B1F1C] border border-[#E5E1D8] dark:border-[#2A2E2B]">Q1</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="togglePartnerMute()" id="btnVoiceToggle" title="Mute/Unmute AI voice"
@@ -342,17 +345,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
               </div>
             </div>
 
-            <!-- Optional Q&A Pacing Indicator -->
-            <div id="qaPaceWrap" class="hidden space-y-1">
-              <div class="flex items-center justify-between text-[10px] font-mono text-[#5C605C] dark:text-[#9CA39D]">
-                <span id="qaRoundLabel">Question #1</span>
-                <span id="qaPaceTimer">30s turn</span>
-              </div>
-              <div class="w-full h-1 bg-[#EFECE4] dark:bg-[#232624] rounded-full overflow-hidden">
-                <div id="qaPaceBar" class="h-full bg-[#15803D] dark:bg-emerald-400 transition-all duration-1000" style="width: 100%"></div>
-              </div>
-            </div>
-
             <div id="partnerFeed" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-xs">
               <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]" data-languages="st_partner_welcome">
                 Press Start Speaking (or Ask Next) and explain in your own words — watch the hidden nodes unlock!
@@ -364,28 +356,23 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
                 Live explanation (editable before diagnosis):
               </label>
               <textarea id="explanationInput" rows="5" data-languages-ph="st_transcript_ph"
-                        placeholder="Speak into your mic or type here..."
+                        placeholder="Speak into your mic or start typing here..."
                         class="flex-1 min-h-[115px] w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0D0F0E] border border-[#DCD7CD] dark:border-[#2A2E2B] text-xs leading-relaxed focus:border-[#161816] dark:focus:border-emerald-400 outline-none transition"></textarea>
             </div>
           </div>
 
-          <div id="timeUpNotice" class="hidden text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2 text-center">
-            90s Exam Time Complete! Click Finish & Diagnose below.
-          </div>
-
-          <!-- Panic Reset conveniently placed right above/beside Finish & Diagnose! -->
-          <div class="pt-1 space-y-2">
-            <span id="studioError" class="block text-[11px] text-rose-600 dark:text-rose-400 font-medium"></span>
-            <div class="grid grid-cols-2 gap-2.5">
+          <!-- Action Row: Panic Reset right above Finish & Diagnose! -->
+          <div class="pt-2 space-y-2">
+            <div id="studioError" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium"></div>
+            <div class="flex items-center gap-2">
               <button type="button" onclick="openPanicReset()"
-                      class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition">
-                <i data-lucide="wind" class="w-4 h-4 shrink-0"></i>
+                      class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition shrink-0">
+                <i data-lucide="wind" class="w-4 h-4"></i>
                 <span data-languages="st_panic_btn">Panic Reset (15s)</span>
               </button>
-
               <button type="button" onclick="submitForDiagnosis()"
-                      class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition shadow-sm">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0"></i>
+                      class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#161816] hover:bg-[#2A2D2A] dark:bg-[#F3F4F2] dark:hover:bg-white text-[#F6F4EF] dark:text-[#0D0F0E] font-bold text-xs transition shadow-sm">
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
                 <span data-languages="st_finish_btn">Finish & Diagnose</span>
               </button>
             </div>
@@ -437,7 +424,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
             <span class="text-xs font-bold flex items-center gap-2">
               <i data-lucide="headphones" class="w-4 h-4 text-[#15803D] dark:text-emerald-400"></i>
               <span data-languages="st_replay_title">Voice Replay & Silence Timeline</span>
-              <span id="replayDurationBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B]"></span>
+              <span id="replayDurationPill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white dark:bg-[#151816] border border-[#E5E1D8] dark:border-[#2A2E2B]"></span>
             </span>
             <div id="freezeMarkersList" class="flex flex-wrap gap-1.5"></div>
           </div>
@@ -591,7 +578,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     lucide.createIcons();
 
     const GAP_ID = <?= $gapId ?>;
-    const EXAM_DURATION_SEC = 90;
+    const EXAM_DURATION = 90;
     const LOCALE_MAP = { en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' };
 
     function getNodePositions() {
@@ -619,17 +606,19 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let depthMode = 'overview';
     let stressBefore = 3;
     let imageBase64 = '';
-    let preparedContextSummary = '';
+    let activeTopic = '';
+    let imageContext = '';
     let concepts = [];
     let unlockedIds = new Set();
     let askedQuestions = [];
+    let qaTurnCount = 0;
     let partnerVoiceEnabled = true;
 
     let hasStartedRun = false;
     let isSessionActive = false;
     let isPaused = false;
+    let graceUntil = 0;
     let manualPausedAt = 0;
-    let gracePeriodUntil = 0;
     let elapsedSec = 0;
     let hesitationsCount = 0;
     let panicResetsUsed = 0;
@@ -641,8 +630,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     let backspaceBurst = 0;
     let lastBackspaceAt = 0;
 
-    let qaTurnInterval = null;
-    let qaTurnSec = 30;
     let defenseStarted = false;
     let defenseLocked = false;
     let currentSessionId = 0;
@@ -809,19 +796,18 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
 
     async function enterZenStudio(isSample = false) {
-      let topic = document.getElementById('topicInput').value.trim();
+      const topicRaw = document.getElementById('topicInput').value.trim();
       const notes = document.getElementById('notesInput').value.trim();
       const errEl = document.getElementById('setupError');
       errEl.textContent = '';
 
-      if (!topic && !notes && !imageBase64) {
-        errEl.textContent = 'Please enter a topic, paste notes, or attach a photo.';
+      if (!topicRaw && !notes && !imageBase64) {
+        errEl.textContent = dict().st_err_topic || 'Please enter a topic or upload a photo/notes first.';
         return;
       }
 
       hasStartedRun = false;
       isSessionActive = false;
-      isPaused = false;
       manualPausedAt = 0;
       elapsedSec = 0;
       hesitationsCount = 0;
@@ -830,23 +816,23 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       recordedAudioUrl = '';
       audioChunks = [];
       askedQuestions = [];
-      preparedContextSummary = '';
+      qaTurnCount = 0;
+      imageContext = '';
       defenseStarted = false;
       defenseLocked = false;
       expBox.readOnly = false;
-      clearInterval(qaTurnInterval);
-      document.getElementById('qaPaceWrap').classList.add('hidden');
-      document.getElementById('timeUpNotice').classList.add('hidden');
+      document.getElementById('qaCountBadge').classList.add('hidden');
       document.getElementById('freezeAlertBanner').classList.add('hidden');
-      document.getElementById('voiceBrowserNotice').classList.add('hidden');
+      document.getElementById('sttNoticeBanner').classList.add('hidden');
+      document.getElementById('studioError').textContent = '';
       document.getElementById('freezeCountEl').textContent = '0';
       updateTimerDisplay();
 
-      const displayTopic = topic || (imageBase64 ? 'Photo Notes' : 'Class Notes');
+      activeTopic = topicRaw || 'Study Notes';
       concepts = [];
       unlockedIds = new Set();
-      document.getElementById('zenTopicTitle').textContent = displayTopic;
-      document.getElementById('centerHub').textContent = displayTopic;
+      document.getElementById('zenTopicTitle').textContent = activeTopic;
+      document.getElementById('centerHub').textContent = activeTopic;
       document.getElementById('zenStyleBadge').textContent =
         (styleMode === 'qa' ? 'Q&A' : 'FEYNMAN') + ' • ' + (depthMode === 'detailed' ? 'DETAILED' : 'OVERVIEW');
 
@@ -864,7 +850,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            topic,
+            topic: topicRaw,
             notes,
             image_base64: imageBase64,
             language: getCurrentLang(),
@@ -874,13 +860,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         const data = await res.json();
         if (data.ok) {
           concepts = Array.isArray(data.concepts) ? data.concepts : [];
-          preparedContextSummary = data.context_summary || '';
-          if (data.detected_topic && (!topic || imageBase64)) {
-            topic = data.detected_topic;
-            document.getElementById('topicInput').value = topic;
-            document.getElementById('zenTopicTitle').textContent = topic;
-            document.getElementById('centerHub').textContent = topic;
+          if (data.detected_topic) {
+            activeTopic = data.detected_topic;
+            document.getElementById('zenTopicTitle').textContent = activeTopic;
+            document.getElementById('centerHub').textContent = activeTopic;
+            if (!topicRaw) document.getElementById('topicInput').value = activeTopic;
           }
+          if (data.context_summary) imageContext = data.context_summary;
         }
       } catch (e) {
         concepts = [];
@@ -888,6 +874,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
 
       document.getElementById('constellationLoader').classList.add('hidden');
       renderConstellation();
+      if (expBox.value.trim()) checkKeywordUnlocks(expBox.value);
 
       if (styleMode === 'qa' && !isSample) {
         askPartnerQuestion(true);
@@ -897,7 +884,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     function exitZenStudio() {
       stopVoiceRecording();
       stopTimers();
-      clearInterval(qaTurnInterval);
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       document.getElementById('zenWorkspace').classList.add('hidden');
       document.getElementById('setupCard').classList.remove('hidden');
@@ -915,8 +901,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       const positions = getNodePositions();
 
       concepts.slice(0, 5).forEach((c, idx) => {
+        const cid = String(c.id ?? idx);
         const pos = positions[idx];
-        const unlocked = unlockedIds.has(c.id);
+        const unlocked = unlockedIds.has(cid);
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         const midX = (300 + pos.svgX) / 2;
@@ -947,34 +934,21 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       const lower = text.toLowerCase();
       let changed = false;
 
-      concepts.forEach(c => {
-        if (unlockedIds.has(c.id)) return;
+      concepts.forEach((c, idx) => {
+        const cid = String(c.id ?? idx);
+        if (unlockedIds.has(cid)) return;
         const kws = Array.isArray(c.keywords) ? c.keywords : [];
-        if (kws.some(k => k && lower.includes(String(k).toLowerCase()))) {
-          unlockedIds.add(c.id);
+        if (kws.some(k => {
+          const kw = String(k || '').trim().toLowerCase();
+          return kw.length >= 2 && lower.includes(kw);
+        })) {
+          unlockedIds.add(cid);
           changed = true;
           playSoftChime();
         }
       });
 
       if (changed) renderConstellation();
-    }
-
-    function startQaTurnPace() {
-      const wrap = document.getElementById('qaPaceWrap');
-      wrap.classList.remove('hidden');
-      document.getElementById('qaRoundLabel').textContent = `Question #${askedQuestions.length}`;
-      qaTurnSec = 30;
-      document.getElementById('qaPaceTimer').textContent = '30s turn';
-      document.getElementById('qaPaceBar').style.width = '100%';
-      clearInterval(qaTurnInterval);
-      qaTurnInterval = setInterval(() => {
-        if (isPaused) return;
-        qaTurnSec = Math.max(0, qaTurnSec - 1);
-        document.getElementById('qaPaceTimer').textContent = `${qaTurnSec}s turn`;
-        document.getElementById('qaPaceBar').style.width = `${Math.round((qaTurnSec / 30) * 100)}%`;
-        if (qaTurnSec === 0) clearInterval(qaTurnInterval);
-      }, 1000);
     }
 
     async function askPartnerQuestion(speakAloud = true) {
@@ -987,16 +961,15 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       feed.appendChild(loadingBubble);
       feed.scrollTop = feed.scrollHeight;
 
-      const topic = document.getElementById('topicInput').value.trim();
-      const lockedLabels = concepts.filter(c => !unlockedIds.has(c.id)).map(c => c.label);
+      const lockedLabels = concepts.filter((c, i) => !unlockedIds.has(String(c.id ?? i))).map(c => c.label);
 
       try {
         const res = await fetch('api/partner.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            topic,
-            context_summary: preparedContextSummary || document.getElementById('notesInput').value.trim(),
+            topic: activeTopic,
+            context_summary: imageContext,
             transcript: expBox.value.trim(),
             locked_labels: lockedLabels,
             asked_questions: askedQuestions,
@@ -1007,26 +980,23 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         const data = await res.json();
         loadingBubble.remove();
         if (data.ok && data.reply) {
+          qaTurnCount++;
+          const qaBadge = document.getElementById('qaCountBadge');
+          qaBadge.textContent = `Q${qaTurnCount}`;
+          qaBadge.classList.remove('hidden');
+
           askedQuestions.push(data.reply);
           const bubble = document.createElement('div');
           bubble.className = 'p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[#1E241E] dark:text-[#D5DAD6]';
-          bubble.innerHTML = `<span class="font-mono text-[10px] font-bold text-[#15803D] dark:text-emerald-400 mr-1.5">Q${askedQuestions.length}:</span>` +
-                             bubbleEscape(data.reply);
+          bubble.textContent = data.reply;
           feed.appendChild(bubble);
           feed.scrollTop = feed.scrollHeight;
-          startQaTurnPace();
           if (speakAloud && partnerVoiceEnabled) speakText(data.reply);
         }
       } catch (e) {
         loadingBubble.remove();
       }
       btn.disabled = false;
-    }
-
-    function bubbleEscape(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
     }
 
     function getBestVoice(langCode) {
@@ -1074,7 +1044,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
 
     function updateTimerDisplay() {
-      const displaySec = pressureMode === 'exam' ? Math.max(0, EXAM_DURATION_SEC - elapsedSec) : elapsedSec;
+      const displaySec = pressureMode === 'exam' ? Math.max(0, EXAM_DURATION - elapsedSec) : elapsedSec;
       const m = String(Math.floor(displaySec / 60)).padStart(2, '0');
       const s = String(displaySec % 60).padStart(2, '0');
       const el = document.getElementById('timerDisplay');
@@ -1082,19 +1052,11 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       el.classList.toggle('text-rose-500', pressureMode === 'exam' && displaySec <= 12);
     }
 
-    function handleExamTimeExpired() {
-      stopVoiceRecording();
-      stopTimers();
-      expBox.readOnly = true;
-      document.getElementById('timeUpNotice').classList.remove('hidden');
-      document.getElementById('btnTypedStart').classList.add('hidden');
-    }
-
     function startTimers() {
       stopTimers();
       isSessionActive = true;
       lastActivityAt = Date.now();
-      gracePeriodUntil = Date.now() + 5000; // 5s grace window so freeze NEVER triggers at start!
+      graceUntil = Date.now() + 5000; // 5-second grace period on start so zero instant freeze!
       freezeTriggeredForPause = false;
       document.getElementById('freezeAlertBanner').classList.add('hidden');
 
@@ -1102,15 +1064,18 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         if (isPaused) return;
         elapsedSec++;
         updateTimerDisplay();
-        if (pressureMode === 'exam' && elapsedSec >= EXAM_DURATION_SEC) {
-          handleExamTimeExpired();
+        if (pressureMode === 'exam' && elapsedSec >= EXAM_DURATION) {
+          stopVoiceRecording();
+          stopTimers();
+          expBox.readOnly = true;
+          document.getElementById('studioError').textContent = dict().st_time_up || 'Time is up! Click Finish & Diagnose.';
         }
       }, 1000);
 
       monitorInterval = setInterval(() => {
-        if (!isSessionActive || isPaused || Date.now() < gracePeriodUntil) return;
+        if (!isSessionActive || isPaused || Date.now() < graceUntil) return;
         const idleMs = Date.now() - lastActivityAt;
-        const limitMs = inputMode === 'voice' ? 7000 : 8000;
+        const limitMs = inputMode === 'voice' ? 7500 : 8500;
         if (idleMs > limitMs && !freezeTriggeredForPause) {
           freezeTriggeredForPause = true;
           registerFreeze();
@@ -1132,10 +1097,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('freezeAlertBanner').classList.remove('hidden');
     }
 
-    // Auto-start typed timer if student simply starts typing in Typed Mode!
     expBox.addEventListener('input', () => {
-      if (expBox.readOnly) return;
-      if (inputMode === 'typed' && !isSessionActive && !hasStartedRun) {
+      // Auto-start timer cleanly if student begins typing in Typed Mode without pressing Start!
+      if (inputMode === 'typed' && !isSessionActive && !expBox.readOnly) {
         startTypedSession();
       }
       checkKeywordUnlocks(expBox.value);
@@ -1145,12 +1109,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     });
 
     expBox.addEventListener('keydown', (e) => {
-      if (!isSessionActive || inputMode !== 'typed' || expBox.readOnly) return;
+      if (!isSessionActive || inputMode !== 'typed') return;
       if (e.key === 'Backspace') {
         const now = Date.now();
         backspaceBurst = (now - lastBackspaceAt < 4000) ? backspaceBurst + 1 : 1;
         lastBackspaceAt = now;
-        if (backspaceBurst >= 8 && !freezeTriggeredForPause && Date.now() > gracePeriodUntil) {
+        if (backspaceBurst >= 8 && !freezeTriggeredForPause && Date.now() >= graceUntil) {
           freezeTriggeredForPause = true;
           registerFreeze(dict().st_freeze_alert);
         }
@@ -1158,14 +1122,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     });
 
     function startTypedSession() {
-      if (expBox.readOnly) return;
       if (!hasStartedRun) {
         elapsedSec = 0;
         hesitationsCount = 0;
         freezeTimestamps = [];
         hasStartedRun = true;
+        expBox.readOnly = false;
       }
-      document.getElementById('btnTypedStart').classList.add('hidden');
       startTimers();
       expBox.focus();
     }
@@ -1176,12 +1139,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     }
 
     async function startVoiceRecording() {
-      if (expBox.readOnly) return;
+      if (pressureMode === 'exam' && elapsedSec >= EXAM_DURATION) return;
       document.getElementById('studioError').textContent = '';
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (err) {
-        document.getElementById('studioError').textContent = 'Microphone blocked. Switch to Typed Mode!';
+        document.getElementById('studioError').textContent = dict().st_err_mic || 'Microphone access denied. Switch to Typed Mode!';
         return;
       }
 
@@ -1192,6 +1155,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         audioChunks = [];
         recordedAudioUrl = '';
         hasStartedRun = true;
+        expBox.readOnly = false;
         document.getElementById('freezeCountEl').textContent = '0';
       } else if (manualPausedAt && (Date.now() - manualPausedAt > 5000)) {
         registerFreeze();
@@ -1243,14 +1207,14 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           document.getElementById('freezeAlertBanner').classList.add('hidden');
         };
         recognition.onerror = (ev) => {
-          if (ev.error === 'network' || ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-            document.getElementById('voiceBrowserNotice').classList.remove('hidden');
+          if (ev && (ev.error === 'network' || ev.error === 'service-not-allowed')) {
+            document.getElementById('sttNoticeBanner').classList.remove('hidden');
           }
         };
         recognition.onend = () => { if (isSessionActive && !isPaused) { try { recognition.start(); } catch (e) {} } };
-        try { recognition.start(); } catch (e) { document.getElementById('voiceBrowserNotice').classList.remove('hidden'); }
+        try { recognition.start(); } catch (e) { document.getElementById('sttNoticeBanner').classList.remove('hidden'); }
       } else {
-        document.getElementById('voiceBrowserNotice').classList.remove('hidden');
+        document.getElementById('sttNoticeBanner').classList.remove('hidden');
       }
 
       document.getElementById('constellationBox').classList.add('ring-2', 'ring-rose-500/60', 'border-rose-500');
@@ -1326,7 +1290,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       } else if (isPaused) {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         statusTxt.textContent = d.st_paused || 'Paused';
-      } else if (Date.now() > gracePeriodUntil && Date.now() - lastActivityAt > 7000) {
+      } else if (Date.now() >= graceUntil && Date.now() - lastActivityAt > 7500) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
         statusTxt.textContent = d.st_freeze_dot || 'Freeze detected';
       } else {
@@ -1369,7 +1333,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('panicModal').classList.add('hidden');
       isPaused = false;
       lastActivityAt = Date.now();
-      gracePeriodUntil = Date.now() + 4000;
+      graceUntil = Date.now() + 4000;
       freezeTriggeredForPause = false;
       document.getElementById('freezeAlertBanner').classList.add('hidden');
     }
@@ -1417,18 +1381,17 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
     async function submitForDiagnosis() {
       if (isSessionActive && mediaStream) stopVoiceRecording();
       stopTimers();
-      clearInterval(qaTurnInterval);
       stopAmbience();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
 
-      const topic = document.getElementById('topicInput').value.trim() || 'Uploaded Notes';
+      const topic = activeTopic || document.getElementById('topicInput').value.trim() || 'Study Notes';
       const transcript = expBox.value.trim();
       const notes = document.getElementById('notesInput').value.trim();
       const errEl = document.getElementById('studioError');
       errEl.textContent = '';
 
       if (transcript.length < 15) {
-        errEl.textContent = 'Please add a bit more explanation before diagnosing.';
+        errEl.textContent = dict().st_err_more || 'Please add at least a few sentences below before diagnosing.';
         return;
       }
 
@@ -1503,7 +1466,8 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         audioEl.src = recordedAudioUrl;
         const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
         const s = String(elapsedSec % 60).padStart(2, '0');
-        document.getElementById('replayDurationBadge').textContent = `${m}:${s}`;
+        document.getElementById('replayDurationPill').textContent = `${dict().st_rec_duration || 'Recorded'}: ${m}:${s}`;
+
         const mList = document.getElementById('freezeMarkersList');
         mList.innerHTML = '';
         freezeTimestamps.forEach((sec, idx) => {
@@ -1646,7 +1610,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-600 font-bold animate-pulse transition';
       document.getElementById('defMicLabel').textContent = '● Listening...';
       input.classList.add('ring-2', 'ring-rose-500/60', 'border-rose-500');
-      defRec.start();
+      try { defRec.start(); } catch (e) {}
     }
 
     async function submitDefense() {
@@ -1718,13 +1682,13 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       document.getElementById('btnSubmitDefense').classList.remove('hidden');
       document.getElementById('defenseResultText').textContent = '';
       document.getElementById('stressSavedMsg').textContent = '';
-      document.getElementById('btnTypedStart').classList.remove('hidden');
-      expBox.readOnly = false;
       expBox.value = '';
+      expBox.readOnly = false;
       hasStartedRun = false;
       defenseStarted = false;
       defenseLocked = false;
       askedQuestions = [];
+      qaTurnCount = 0;
       elapsedSec = 0;
       hesitationsCount = 0;
       panicResetsUsed = 0;

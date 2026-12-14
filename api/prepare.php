@@ -58,7 +58,7 @@ $presets = [
 
 $key = strtolower($topic);
 if (!$hasImage && $notes === '' && $langCode === 'en' && $depth === 'overview' && isset($presets[$key])) {
-    echo json_encode(['ok' => true, 'detected_topic' => $topic, 'context_summary' => '', 'concepts' => $presets[$key]]);
+    echo json_encode(['ok' => true, 'source' => 'preset', 'detected_topic' => $topic, 'context_summary' => '', 'concepts' => $presets[$key]]);
     exit;
 }
 
@@ -68,18 +68,18 @@ $depthDesc = $depth === 'detailed'
     ? 'Focus on specific technical terms, vocabulary, mechanisms, or exam details.'
     : 'Focus on the 5 broad core pillars of the material.';
 
-$topicHint = $topic !== '' ? "Topic hint: \"{$topic}\"." : 'No topic title provided—infer the exact topic from the attached photo or notes.';
+$topicHint = $topic !== '' ? "Topic: \"{$topic}\"." : 'No topic title provided—infer the exact topic from the attached photo or notes.';
 $prompt = "{$topicHint} {$depthDesc}"
     . ($notes !== '' ? "\nReference notes:\n{$notes}" : '')
-    . "\nRespond STRICTLY in {$targetLang}. Output ONLY valid raw JSON (no markdown fences) in this format:\n"
-    . '{"detected_topic":"2-5 word exact topic title","context_summary":"2-3 sentence summary of key vocabulary/material to test","concepts":[{"id":1,"label":"2-3 words in ' . $targetLang . '","keywords":["stem1","stem2","stem3"]}]}'
-    . "\nGenerate exactly 5 concepts. Put 3-4 lowercase word stems in keywords for live speech matching.";
+    . "\nRespond STRICTLY in {$targetLang}. Output ONLY valid JSON in this exact structure:\n"
+    . '{"detected_topic":"2-4 word topic","context_summary":"2 sentence summary","concepts":[{"id":1,"label":"2-3 words in ' . $targetLang . '","keywords":["stem1","stem2","stem3","stem4"]}]}'
+    . "\nCRITICAL: Generate exactly 5 concepts. Every keyword in 'keywords' MUST be a single lowercase word or stem (3-8 chars, NO spaces, e.g. \"nile\", \"pharaoh\", \"pyramid\", \"flood\", \"hieroglyph\") likely spoken when a student explains this!";
 
 if ($hasImage) {
     $url = 'https://api.prod.adaptionlabs.ai/api/v1/responses';
     $payload = [
         'model' => 'qwen3.5-397b',
-        'instructions' => 'Return strictly raw JSON only. Extract exact material from the attached study/test image.',
+        'instructions' => 'Return valid JSON only. Extract exact material from the attached study/test image.',
         'input' => [[
             'type' => 'message',
             'role' => 'user',
@@ -94,59 +94,68 @@ if ($hasImage) {
     $payload = [
         'model' => 'gemma-4-26b-a4b-it',
         'temperature' => 0.2,
-        'max_tokens' => 2000,
+        'max_tokens' => 2200,
         'messages' => [
-            ['role' => 'system', 'content' => 'Return strictly raw JSON only. No extra text.'],
+            ['role' => 'system', 'content' => 'Return valid JSON only. No commentary.'],
             ['role' => 'user', 'content' => $prompt]
         ]
     ];
 }
 
-$ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_TIMEOUT => 35,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
-    CURLOPT_POSTFIELDS => json_encode($payload)
-]);
-$res = curl_exec($ch);
-$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+$parsed = null;
+for ($attempt = 0; $attempt < 2; $attempt++) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 35,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
+        CURLOPT_POSTFIELDS => json_encode($payload)
+    ]);
+    $res = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-$data = json_decode((string)$res, true);
-$txt = '';
-if (isset($data['choices'][0]['message']['content'])) {
-    $txt = $data['choices'][0]['message']['content'];
-} elseif (isset($data['output_text'])) {
-    $txt = $data['output_text'];
-} elseif (isset($data['output'][0]['content'][0]['text'])) {
-    $txt = $data['output'][0]['content'][0]['text'];
+    $data = json_decode((string)$res, true);
+    $txt = '';
+    if (isset($data['choices'][0]['message']['content'])) {
+        $txt = $data['choices'][0]['message']['content'];
+    } elseif (isset($data['output_text'])) {
+        $txt = $data['output_text'];
+    } elseif (isset($data['output'][0]['content'][0]['text'])) {
+        $txt = $data['output'][0]['content'][0]['text'];
+    }
+
+    if (preg_match('/\{.*\}/s', trim($txt), $m)) {
+        $try = json_decode($m[0], true);
+        if (is_array($try) && !empty($try['concepts'])) {
+            $parsed = $try;
+            break;
+        }
+    }
 }
 
-$txt = trim($txt);
-$txt = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $txt);
-$parsed = json_decode($txt, true);
-
-if ($httpCode >= 400 || !is_array($parsed) || empty($parsed['concepts'])) {
+if (!$parsed) {
     $fallbacks = [
         'pl' => [
             ['id' => 1, 'label' => 'Główna definicja', 'keywords' => ['polega', 'oznacza', 'jest', 'definicj']],
             ['id' => 2, 'label' => 'Geneza / Przyczyny', 'keywords' => ['przyczyn', 'począt', 'źródł', 'powsta']],
             ['id' => 3, 'label' => 'Kluczowy proces', 'keywords' => ['proces', 'działa', 'etap', 'okres']],
-            ['id' => 4, 'label' => 'Konkretny przykład', 'keywords' => ['przykład', 'np', 'między innymi']],
+            ['id' => 4, 'label' => 'Konkretny przykład', 'keywords' => ['przykład', 'np', 'między']],
             ['id' => 5, 'label' => 'Skutki i znaczenie', 'keywords' => ['skutek', 'efekt', 'znaczen', 'wpływ']]
         ],
         'en' => [
-            ['id' => 1, 'label' => 'Core Definition', 'keywords' => ['define', 'means', 'is a']],
-            ['id' => 2, 'label' => 'Origins & Causes', 'keywords' => ['cause', 'origin', 'began']],
-            ['id' => 3, 'label' => 'Key Mechanism', 'keywords' => ['process', 'step', 'stage']],
-            ['id' => 4, 'label' => 'Key Example', 'keywords' => ['example', 'instance', 'like']],
-            ['id' => 5, 'label' => 'Impact & Result', 'keywords' => ['result', 'effect', 'impact']]
+            ['id' => 1, 'label' => 'Core Idea', 'keywords' => ['define', 'means', 'is', 'was', 'grew']],
+            ['id' => 2, 'label' => 'Origins & Causes', 'keywords' => ['cause', 'origin', 'began', 'river', 'built']],
+            ['id' => 3, 'label' => 'Key Mechanism', 'keywords' => ['process', 'step', 'stage', 'how', 'ruled']],
+            ['id' => 4, 'label' => 'Key Example', 'keywords' => ['example', 'instance', 'like', 'such']],
+            ['id' => 5, 'label' => 'Impact & Result', 'keywords' => ['result', 'effect', 'impact', 'became']]
         ]
     ];
     echo json_encode([
         'ok' => true,
+        'source' => 'fallback',
         'detected_topic' => $topic !== '' ? $topic : 'Study Notes',
         'context_summary' => $notes,
         'concepts' => $fallbacks[$langCode] ?? $fallbacks['en']
@@ -156,6 +165,7 @@ if ($httpCode >= 400 || !is_array($parsed) || empty($parsed['concepts'])) {
 
 echo json_encode([
     'ok' => true,
+    'source' => 'ai',
     'detected_topic' => trim((string)($parsed['detected_topic'] ?? ($topic ?: 'Study Notes'))),
     'context_summary' => trim((string)($parsed['context_summary'] ?? '')),
     'concepts' => array_slice($parsed['concepts'], 0, 5)
