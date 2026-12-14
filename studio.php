@@ -1182,6 +1182,12 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       analyser.fftSize = 128;
       source.connect(analyser);
 
+      if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+        navigator.brave.isBrave().then(isB => {
+          if (isB) document.getElementById('sttNoticeBanner').classList.remove('hidden');
+        }).catch(() => {});
+      }
+
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         recognition = new SpeechRec();
@@ -1274,6 +1280,9 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
           document.getElementById('freezeAlertBanner').classList.add('hidden');
+        }
+        if (elapsedSec >= 5 && expBox.value.trim() === '') {
+          document.getElementById('sttNoticeBanner').classList.remove('hidden');
         }
       }
       smoothVol += (rawVol - smoothVol) * 0.2;
