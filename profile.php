@@ -114,8 +114,7 @@ foreach ($allSessions as $s) {
 }
 
 $weekDots = [];
-$plDays = ['P', 'W', 'Ś', 'C', 'P', 'S', 'N'];
-$enDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+$defaultDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 for ($i = 6; $i >= 0; $i--) {
     $ts = strtotime("-{$i} days");
@@ -123,7 +122,7 @@ for ($i = 6; $i >= 0; $i--) {
     $dayNum = (int)date('N', $ts) - 1; // 0=Pn, 1=Wt, ..., 6=Nd
     $weekDots[] = [
         'day_num' => $dayNum,
-        'label_pl' => $plDays[$dayNum],
+        'label' => $defaultDays[$dayNum],
         'date_str' => $d,
         'active' => isset($activeDays[$d]),
         'today' => ($i === 0)
@@ -351,7 +350,7 @@ $badges = [
             <?php foreach ($weekDots as $dot): ?>
               <span data-day-num="<?= $dot['day_num'] ?>" title="<?= $dot['date_str'] ?>"
                     class="w-7 h-7 rounded-lg font-mono text-[10px] font-bold flex items-center justify-center <?= $dot['active'] ? 'bg-orange-500 text-white shadow-sm' : ($dot['today'] ? 'border border-orange-400 text-orange-600 dark:text-orange-300' : 'bg-white/70 dark:bg-[#151816]/70 text-[#8A8E8A]') ?>">
-                <?= $dot['label_pl'] ?>
+                <?= $dot['label'] ?>
               </span>
             <?php endforeach; ?>
           </div>

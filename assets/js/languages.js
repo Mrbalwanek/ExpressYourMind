@@ -764,8 +764,8 @@ function applyTranslations() {
       : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium text-[#5C605C] dark:text-[#9CA39D] hover:text-[#161816] dark:hover:text-white transition';
   });
   if (Array.isArray(dict.week_days)) {
-    document.querySelectorAll('[data-day-num]').forEach(el => {
-      const num = Number(el.getAttribute('data-day-num'));
+    document.querySelectorAll('[data-day-num], [data-week-idx]').forEach(el => {
+      const num = Number(el.getAttribute('data-day-num') ?? el.getAttribute('data-week-idx'));
       if (dict.week_days[num] !== undefined) {
         el.textContent = dict.week_days[num];
       }
