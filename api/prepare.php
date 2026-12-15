@@ -4,20 +4,46 @@ header('Content-Type: application/json; charset=utf-8');
 @set_time_limit(60);
 
 $user = currentUser();
+
 if (!$user) {
     http_response_code(401);
     echo json_encode(['ok' => false, 'error' => 'Unauthorized']);
     exit;
 }
 
-$input = json_decode(file_get_contents('php://input'), true);
+$rawInput = file_get_contents('php://input');
+
+if (strlen((string)$rawInput) > 7_000_000) {
+    http_response_code(413);
+    echo json_encode(['ok' => false, 'error' => 'Request is too large.']);
+    exit;
+}
+
+$input = json_decode((string)$rawInput, true);
+
+if (!is_array($input)) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'Invalid JSON payload.']);
+    exit;
+}
+
 $topic = trim((string)($input['topic'] ?? ''));
 $notes = trim((string)($input['notes'] ?? ''));
 $imageBase64 = trim((string)($input['image_base64'] ?? ''));
 $langCode = $input['language'] ?? 'en';
 $depth = ($input['depth'] ?? 'overview') === 'detailed' ? 'detailed' : 'overview';
 
-$hasImage = str_starts_with($imageBase64, 'data:image/');
+$hasImage = $imageBase64 !== '';
+
+if (
+    mb_strlen($topic) > 200 ||
+    mb_strlen($notes) > 15000 ||
+    !validateUploadedImageBase64($imageBase64)
+) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'Topic, notes, or image is invalid or too large.']);
+    exit;
+}
 
 if ($topic === '' && $notes === '' && !$hasImage) {
     http_response_code(400);
@@ -57,18 +83,43 @@ $presets = [
 ];
 
 $key = strtolower($topic);
-if (!$hasImage && $notes === '' && $langCode === 'en' && $depth === 'overview' && isset($presets[$key])) {
-    echo json_encode(['ok' => true, 'source' => 'preset', 'detected_topic' => $topic, 'context_summary' => '', 'concepts' => $presets[$key]]);
+
+if (
+    !$hasImage &&
+    $notes === '' &&
+    $langCode === 'en' &&
+    $depth === 'overview' &&
+    isset($presets[$key])
+) {
+    echo json_encode([
+        'ok' => true,
+        'source' => 'preset',
+        'detected_topic' => $topic,
+        'context_summary' => '',
+        'concepts' => $presets[$key]
+    ]);
     exit;
 }
 
-$langNames = ['en' => 'English', 'pl' => 'Polish', 'es' => 'Spanish', 'de' => 'German'];
+// Limit only requests that are about to call the AI provider.
+enforceAiRateLimit();
+
+$langNames = [
+    'en' => 'English',
+    'pl' => 'Polish',
+    'es' => 'Spanish',
+    'de' => 'German'
+];
 $targetLang = $langNames[$langCode] ?? 'English';
+
 $depthDesc = $depth === 'detailed'
     ? 'Focus on specific technical terms, vocabulary, mechanisms, or exam details.'
     : 'Focus on the 5 broad core pillars of the material.';
 
-$topicHint = $topic !== '' ? "Topic: \"{$topic}\"." : 'No topic title provided—infer the exact topic from the attached photo or notes.';
+$topicHint = $topic !== ''
+    ? "Topic: \"{$topic}\"."
+    : 'No topic title provided—infer the exact topic from the attached photo or notes.';
+
 $prompt = "{$topicHint} {$depthDesc}"
     . ($notes !== '' ? "\nReference notes:\n{$notes}" : '')
     . "\nRespond STRICTLY in {$targetLang}. Output ONLY valid JSON in this exact structure:\n"
@@ -103,22 +154,29 @@ if ($hasImage) {
 }
 
 $parsed = null;
+
 for ($attempt = 0; $attempt < 2; $attempt++) {
     $ch = curl_init($url);
+
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
         CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_TIMEOUT => 35,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . ADAPTION_API_KEY],
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . ADAPTION_API_KEY
+        ],
         CURLOPT_POSTFIELDS => json_encode($payload)
     ]);
+
     $res = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
     $data = json_decode((string)$res, true);
     $txt = '';
+
     if (isset($data['choices'][0]['message']['content'])) {
         $txt = $data['choices'][0]['message']['content'];
     } elseif (isset($data['output_text'])) {
@@ -129,6 +187,7 @@ for ($attempt = 0; $attempt < 2; $attempt++) {
 
     if (preg_match('/\{.*\}/s', trim($txt), $m)) {
         $try = json_decode($m[0], true);
+
         if (is_array($try) && !empty($try['concepts'])) {
             $parsed = $try;
             break;
@@ -153,6 +212,7 @@ if (!$parsed) {
             ['id' => 5, 'label' => 'Impact & Result', 'keywords' => ['result', 'effect', 'impact', 'became']]
         ]
     ];
+
     echo json_encode([
         'ok' => true,
         'source' => 'fallback',
