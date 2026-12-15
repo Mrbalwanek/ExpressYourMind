@@ -1538,6 +1538,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'jargon',
+            session_id: currentSessionId,
             topic: lastDiagnosis.topic,
             jargon_prompt: lastDiagnosis.jargon_check,
             jargon_answer: ans,
