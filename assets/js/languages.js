@@ -174,7 +174,7 @@ const TRANSLATIONS = {
     st_err_topic: "Please enter a topic or upload a photo/notes first.",
     st_err_more: "Please add at least a few sentences below before diagnosing.",
     st_err_mic: "Microphone access was denied. Switch to Typed Mode!",
-    st_err_stt_browser: "This browser (e.g. Brave/Firefox) blocks live voice-to-text. Audio still records—use Chrome for live captions or type below.",
+    st_err_stt_browser: "Live transcription is unavailable or blocked. Try the latest Chrome or Edge; in Brave, allow speech recognition or turn off Shields for this site. Check microphone permission and internet access. Audio still records—type below if needed.",
     st_time_up: "Time is up! Click Finish & Diagnose to see your report.",
     st_rec_duration: "Recorded",
     week_days: ["M", "T", "W", "T", "F", "S", "S"]
@@ -354,7 +354,7 @@ const TRANSLATIONS = {
     st_err_topic: "Wpisz temat lub dodaj najpierw zdjęcie / notatki.",
     st_err_more: "Dopisz proszę przynajmniej kilka zdań poniżej przed oceną.",
     st_err_mic: "Brak dostępu do mikrofonu. Przełącz się na tryb Pisanie!",
-    st_err_stt_browser: "Ta przeglądarka (np. Brave/Firefox) blokuje napisy z mikrofonu na żywo. Dźwięk nadal się nagrywa — do napisów na żywo użyj Chrome lub dopisz poniżej.",
+    st_err_stt_browser: "Transkrypcja na żywo jest niedostępna lub zablokowana. Spróbuj aktualnego Chrome albo Edge; w Brave zezwól na rozpoznawanie mowy lub wyłącz Shields dla tej strony. Sprawdź dostęp do mikrofonu i internetu. Dźwięk nadal się nagrywa — w razie potrzeby wpisz tekst.",
     st_time_up: "Czas minął! Kliknij Zakończ i oceń, żeby zobaczyć raport.",
     st_rec_duration: "Nagrano",
     week_days: ["P", "W", "Ś", "C", "P", "S", "N"]
@@ -534,7 +534,7 @@ const TRANSLATIONS = {
     st_err_topic: "Escribe un tema o sube una foto primero.",
     st_err_more: "Por favor escribe algunas frases antes de diagnosticar.",
     st_err_mic: "Micrófono bloqueado. Cambia al modo Escrito.",
-    st_err_stt_browser: "Este navegador (p. ej. Brave/Firefox) bloquea transcripción en vivo. Usa Chrome para texto en vivo o escribe abajo.",
+    st_err_stt_browser: "La transcripción en vivo no está disponible o está bloqueada. Prueba la última versión de Chrome o Edge; en Brave, permite el reconocimiento de voz o desactiva Shields para este sitio. Comprueba el permiso del micrófono y la conexión a internet. El audio sigue grabándose; puedes escribir abajo.",
     st_time_up: "¡Tiempo terminado! Pulsa Finalizar y diagnosticar.",
     st_rec_duration: "Grabado",
     week_days: ["L", "M", "X", "J", "V", "S", "D"]
@@ -714,7 +714,7 @@ const TRANSLATIONS = {
     st_err_topic: "Bitte gib zuerst ein Thema ein oder lade ein Foto hoch.",
     st_err_more: "Bitte füge noch ein paar Sätze hinzu, bevor du auswertest.",
     st_err_mic: "Mikrofon blockiert. Wechsle zum Schreib-Modus!",
-    st_err_stt_browser: "Dieser Browser (z.B. Brave/Firefox) blockiert Live-Sprachtext. Nutze Chrome oder schreibe unten.",
+    st_err_stt_browser: "Die Live-Transkription ist nicht verfügbar oder wird blockiert. Probiere die aktuelle Version von Chrome oder Edge; erlaube in Brave die Spracherkennung oder deaktiviere Shields für diese Seite. Prüfe Mikrofonberechtigung und Internetverbindung. Die Audioaufnahme läuft weiter; du kannst unten schreiben.",
     st_time_up: "Zeit abgelaufen! Klicke auf Beenden & Bewerten.",
     st_rec_duration: "Aufgenommen",
     week_days: ["M", "D", "M", "D", "F", "S", "S"]

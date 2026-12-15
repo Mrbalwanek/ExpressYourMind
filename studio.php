@@ -270,7 +270,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
         </div>
       </div>
 
-      <!-- Brave / Unsupported Speech-to-Text Notice -->
+      <!-- Speech-to-Text Availability Notice -->
       <div class="grid lg:grid-cols-12 gap-5">
 
         <!-- LEFT: Living Constellation -->
@@ -1185,12 +1185,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
       analyser.fftSize = 128;
       source.connect(analyser);
 
-      if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
-        navigator.brave.isBrave().then(isB => {
-          if (isB) document.getElementById('sttNoticeBanner').classList.remove('hidden');
-        }).catch(() => {});
-      }
-      
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         recognition = new SpeechRec();
@@ -1210,18 +1204,26 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           }
           const combined = committedTranscript + (interim ? ' ' + interim : '');
           expBox.value = combined;
-          document.getElementById('sttNoticeBanner').classList.add('hidden');
           checkKeywordUnlocks(combined);
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
           document.getElementById('freezeAlertBanner').classList.add('hidden');
         };
         recognition.onerror = (ev) => {
-          if (ev && (ev.error === 'network' || ev.error === 'service-not-allowed')) {
+          const error = ev && ev.error;
+          if (['network', 'service-not-allowed', 'not-allowed', 'audio-capture'].includes(error)) {
             document.getElementById('sttNoticeBanner').classList.remove('hidden');
           }
         };
-        recognition.onend = () => { if (isSessionActive && !isPaused) { try { recognition.start(); } catch (e) {} } };
+        recognition.onend = () => {
+          if (isSessionActive && !isPaused) {
+            try {
+              recognition.start();
+            } catch (e) {
+              document.getElementById('sttNoticeBanner').classList.remove('hidden');
+            }
+          }
+        };
         try { recognition.start(); } catch (e) { document.getElementById('sttNoticeBanner').classList.remove('hidden'); }
       } else {
         document.getElementById('sttNoticeBanner').classList.remove('hidden');
@@ -1284,9 +1286,6 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
           document.getElementById('freezeAlertBanner').classList.add('hidden');
-        }
-        if (elapsedSec >= 5 && expBox.value.trim() === '') {
-          document.getElementById('sttNoticeBanner').classList.remove('hidden');
         }
       }
       smoothVol += (rawVol - smoothVol) * 0.2;
