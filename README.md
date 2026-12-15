@@ -52,6 +52,13 @@ Students often reread notes passively, feel confident, and then freeze during or
 
 ---
 
+## Data & Privacy
+
+- Transcripts, study notes, and uploaded photos are sent to the **Adaption Labs API** for real-time AI analysis.
+- Account details, session history, and Gap Vault records are stored in this app's MySQL database. Deleting your account in Profile settings removes those records from the app's database; data handling and retention by the external AI provider are governed by that provider's policies.
+
+---
+
 ## Credits & AI Usage Disclosure
 
 - **External APIs & Libraries:** Adaption Labs API, Tailwind CSS, Chart.js, Lucide Icons, Plus Jakarta Sans & JetBrains Mono fonts.
