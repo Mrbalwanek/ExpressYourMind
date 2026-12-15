@@ -1210,6 +1210,7 @@ $gapId = (int)($_GET['gap_id'] ?? 0);
           }
           const combined = committedTranscript + (interim ? ' ' + interim : '');
           expBox.value = combined;
+          document.getElementById('sttNoticeBanner').classList.add('hidden');
           checkKeywordUnlocks(combined);
           lastActivityAt = Date.now();
           freezeTriggeredForPause = false;
