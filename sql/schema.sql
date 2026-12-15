@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   panic_resets_used INT NOT NULL DEFAULT 0,
   duration_sec INT NOT NULL DEFAULT 0,
   ai_feedback_json MEDIUMTEXT,
+  defense_used TINYINT(1) NOT NULL DEFAULT 0,
+  jargon_used TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
